@@ -42,7 +42,7 @@ Thumbs.db
 /docs/superpowers/specs/**/*.md
 
 # Local assistant instructions and historical baseline notes
-/AGENTS.md
+/AGENTS.local.md
 /mobile-app/AGENTS.md
 /mobile-app/CLAUDE.md
 /docs/p0-audit.md

@@ -41,7 +41,7 @@ const MAX_CHAT_HISTORY_MESSAGES = 8;
 const MAX_CHAT_HISTORY_CHARACTERS = 1800;
 const BACKEND_RETRY_DELAY_MS = 1200;
 
-function createWelcomeMessage(content = 'Hello! I am **DocMind**, your internal AI knowledge assistant. Ask me anything about company policies, technical docs, or finance guidelines and I will provide exact answers with source citations.'): Message {
+function createWelcomeMessage(content = 'Ask a question about your documents. Open a source below the answer to check the original passage.'): Message {
   return {
     id: 'welcome-1',
     sender: 'bot',

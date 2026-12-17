@@ -5,33 +5,39 @@ The Next.js client displays the answer alongside the passages a reader can
 check. Each passage retains its document, chunk and source location.
 
 ```mermaid
-flowchart TD
-    U[Upload or managed folder] --> I[Validate and extract]
-    I --> O[Local originals]
-    I --> S[(SQLite catalog)]
-    S --> W[Indexing worker]
-    W --> E[Qwen3 embeddings] --> D[FAISS]
-    W --> B[BM25]
-    Q[Question] --> F[Fast]
-    Q --> H[Quality]
+flowchart TB
+    subgraph ingest[Document ingestion]
+      U[Upload or folder sync] --> I[Validate and extract]
+      I --> O[Local originals]
+      I --> S[(SQLite catalog)]
+      S --> W[Background worker]
+      W --> E[Qwen3 embeddings] --> D[FAISS]
+      W --> B[BM25]
+    end
+    subgraph answer[Question answering]
+      Q[Next.js chat] --> P[FastAPI /api/ask]
+      P --> F[Fast]
+      P --> H[Quality]
+      H --> R[Rank fusion and optional reranking]
+      R --> C[Top five passages]
+      F --> C
+      C --> L[Local Qwen3-4B]
+      C --> V[Validate citation labels]
+      L --> V
+      V --> A[Answer and source excerpts]
+    end
     D --> F
     D --> H
     B --> H
-    H --> R[Rank fusion and optional reranking]
-    R --> C[Ranked passages]
-    F --> C
-    C --> L[Local generation]
-    L --> V[Citation validation]
-    C --> V
-    V --> A[Answer and sources]
+    S -. location and text .-> C
 ```
 
 ## From a file to searchable passages
 
 1. [Ingestion](../backend/services/ingestion.py) validates the upload and checks
    its SHA-256 digest. Repeating the same filename and content is idempotent.
-   Replacing different content under that name requires `replace=true` and
-   preserves the document ID.
+   The upload route rejects changed content under an existing filename.
+   Folder sync can replace that content while preserving the document ID.
 2. [Extraction](../backend/services/embedder.py) handles PDF pages, Word
    documents, slides, spreadsheets and plain text. The default chunk size is
    600 characters with 100 characters of overlap. Each chunk points back to
@@ -44,6 +50,9 @@ flowchart TD
    additions. Replacements, deletions and stale mappings can require a full
    rebuild. Inspect document errors at `GET /api/docs` and worker state at
    `GET /api/runtime/status`.
+
+The [SQLite schema](database-schema.md) shows how documents, jobs, blocks and
+chunks relate. The worker can rebuild the search indexes from stored chunks.
 
 ## Choosing a retrieval profile
 
@@ -89,7 +98,13 @@ for fallback behavior.
 | `DOCMIND_LLM_MODEL_PATH` | Local Qwen3-4B GGUF file |
 | `DOCMIND_CHUNK_SIZE_CHARS`, `DOCMIND_CHUNK_OVERLAP_CHARS` | Chunk boundaries used during ingestion |
 
-See the [API guide](../README.md), [runtime settings](../backend/services/settings.py)
+See the [API guide](api.md), [runtime settings](../backend/services/settings.py)
 and [backend tests](../backend/tests/). The [research study](../notebooks/research-v1.md)
 covers retrieval and answer quality. The [CPU profile](cpu-profiling.md)
 measures runtime costs on a separate workload.
+
+## Design decisions
+
+- [Local storage and indexes](decisions/0001-vector-database-selection.md) explains how SQLite, FAISS and BM25 replaced the original PostgreSQL retrieval path.
+- [Local generation](decisions/0002-local-generation.md) covers the privacy and CPU trade-offs of GGUF inference.
+- [Retrieval profiles](decisions/0003-retrieval-profiles.md) compares the development results behind Fast and Quality.

@@ -1,46 +1,32 @@
-# 1. Vector Database Selection: PostgreSQL with `pgvector` Extension
+# ADR 0001 — Local document storage and search indexes
 
-- **Status**: Accepted
-- **Date**: 2026-07-25
-- **Deciders**: AI Engineering Team
+**Status** — SQLite, FAISS and BM25 supersede the PostgreSQL and pgvector
+design recorded on 2026-07-25 for new document ingestion.
 
----
+## Decision
 
-## Context & Problem Statement
+SQLite owns document state, jobs, extracted blocks and chunks. The worker
+builds two derived indexes under the configured data directory.
 
-DocMind requires a high-performance vector database to store and query 384-dimensional vector embeddings generated from company PDF documents. The vector store must support cosine similarity search (`<=>` operator), metadata filtering (`category`, `filename`, `page_number`), and fit seamlessly into enterprise production infrastructure.
+| Artifact | Role |
+| --- | --- |
+| `indexes/fast/dense.faiss` | Exact inner-product search over normalized vectors |
+| `indexes/fast/dense_mapping.json` | Ordered chunk IDs, vector dimension and model revision |
+| `indexes/quality/bm25.json` | Lexical postings for hybrid retrieval |
 
----
+## Trade-offs
 
-## Decision Drivers
+An embedded catalog keeps routine ingestion local. A flat index gives exact
+dense rankings and a straightforward evaluation baseline. Search cost grows
+with the vector count. Separate files also require explicit consistency checks
+after replacements, deletions and interrupted writes. Rebuilding can dominate
+CPU time, as the [profiling report](../cpu-profiling.md) illustrates.
 
-- **Enterprise Reliability**: Standard PostgreSQL with native vector capabilities (`pgvector`).
-- **Relational Integrity**: Allows linking PDF text chunks to relational tables and auditing metadata directly using SQL queries.
-- **HNSW Index Performance**: High-speed Cosine similarity indexing using `hnsw (embedding vector_cosine_ops)`.
+## Legacy compatibility
 
----
-
-## Decision Outcome
-
-**Chosen Option**: **`pgvector` (PostgreSQL 16 extension)** via official `pgvector/pgvector:pg16` Docker image.
-
-### Table Schema (`doc_chunks`)
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-
-CREATE TABLE IF NOT EXISTS doc_chunks (
-    id VARCHAR(128) PRIMARY KEY,
-    doc_id VARCHAR(128) NOT NULL,
-    filename VARCHAR(255) NOT NULL,
-    category VARCHAR(64) NOT NULL,
-    page_number INT NOT NULL,
-    total_pages INT NOT NULL,
-    chunk_index INT NOT NULL,
-    excerpt TEXT NOT NULL,
-    embedding vector(384) NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS doc_chunks_embedding_idx 
-ON doc_chunks USING hnsw (embedding vector_cosine_ops);
-```
+The original pgvector approach put relational data and vector lookup in one
+database service. Compose still provisions PostgreSQL. The
+[Fast route](../../backend/routes/chat.py) can call the
+[legacy adapter](../../backend/services/retriever.py) when dense search returns
+no passages. Verify that case and account for any legacy data before retiring
+the service. The current indexing path does not migrate old pgvector rows.

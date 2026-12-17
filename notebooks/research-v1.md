@@ -1,5 +1,15 @@
-# DocMind RAG Research Report
-## End-to-End Local Retrieval-Augmented Generation Benchmark — Final Research v1 Results
+# DocMind research v1 — Evaluating local retrieval and grounded answers
+
+On 12 held-out questions, the top five results contained all annotated evidence
+for every question. The generator still scored **0.7428** on automated citation
+support. A valid source identifier alone cannot establish that a passage
+supports the answer.
+
+Start with the [locked results](#locked-test-validation) and
+[methodological cautions](#appendix-c--methodological-cautions).
+See the [application architecture](../docs/architecture.md) for the deployed
+retrieval paths and the [CPU profile](../docs/cpu-profiling.md) for a separate
+local performance experiment.
 
 **Project:** DocMind  
 **Research stage covered:** corpus preparation → extraction → chunking → gold benchmark → embedding comparison → retrieval comparison → evidence-aware metrics → hybrid retrieval → reranking → frozen-context generation benchmark → four-LLM comparison.  

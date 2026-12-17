@@ -1,12 +1,14 @@
 # DocMind — Internal Knowledge Assistant
 
-> **Problem**: Employees waste hours searching through bulky PDFs.  
-> **Solution**: DocMind allows employees to ask questions in plain natural language and receive instant, grounded answers accompanied by exact source document citations and page numbers.
+DocMind searches internal documents and answers questions locally. Employees can
+inspect the retrieved passages and page references behind an answer. Fast mode
+uses dense retrieval. Quality mode combines dense search with keyword matching.
 
-> **Current implementation status:** Research v1 and backend milestones P1–P5
-> are implemented. The backend ingests local documents, synchronizes a managed
-> knowledge folder, retrieves with Fast or Quality profiles, and generates
-> locally with grounded citation validation.
+## Engineering and evaluation
+
+- [System architecture](docs/architecture.md) follows a file from upload to a cited answer and explains the storage and inference decisions.
+- [Retrieval and generation study](notebooks/research-v1.md) reports that the top five results contained all annotated evidence for 12 of 12 held-out questions. Citation labels were valid, yet the automated citation support score was 0.7428. The small French and English study leaves broader generalization open.
+- [Local CPU profile](docs/cpu-profiling.md) breaks down a 25.4-second end-to-end sample on a 19-chunk index and documents the limits of that measurement.
 
 ---
 
@@ -289,7 +291,7 @@ create the clean index from the retained documents.
 Run `backend/scripts/profile_local.py` to measure local model loading, query
 embedding, FAISS/BM25/RRF retrieval, optional reranking, generation, end-to-end
 latency, artifact sizes, and peak CPU memory. The methodology and the first
-CPU-only measurements are recorded in [docs/p6-local-profiling.md](docs/p6-local-profiling.md).
+See the [CPU profiling report](docs/cpu-profiling.md) for measurements and reproduction steps.
 For a safe full-corpus run, use `--full-corpus --isolated-indexes
 --rebuild-indexes`; the profile writes temporary FAISS/BM25 artifacts under
 `data/profiling/runs/` and leaves the active indexes unchanged. Add

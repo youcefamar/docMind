@@ -1,4 +1,9 @@
-# P6 — Local CPU profiling
+# Local CPU performance
+
+The completed run used **19 chunks**. One 135-token answer took **25.4 seconds**
+end to end. The larger rebuild was interrupted, so the **2.1-hour** estimate
+is a projection. The [research benchmark](../notebooks/research-v1.md) used a
+separate evaluation setup. Its timings cannot establish a speedup here.
 
 `backend/scripts/profile_local.py` measures the local runtime without network
 calls. It records model artifact sizes, model load time, query embedding,
@@ -18,12 +23,13 @@ Run from `backend/` after the local models are cached:
 .\.venv\Scripts\python.exe scripts/profile_local.py --profile both --repetitions 3
 ```
 
-To synchronize a source corpus before rebuilding, use an explicit source path:
+For a bounded rebuild, replace the example source path and use a separate
+data directory. Sync updates the catalog even when the indexes are isolated.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/profile_local.py `
-  --source-dir "D:\Projects\docMind\data\Nouveau dossier" `
-  --sync --rebuild-indexes --max-index-chunks 300 --index-batch-size 32 --profile both
+  --source-dir "C:\path\to\sample-documents" --data-dir "../data/profiling/sample" `
+  --sync --isolated-indexes --rebuild-indexes --max-index-chunks 300 --index-batch-size 32 --profile both
 ```
 
 `--max-index-chunks` is intentionally opt-in. A limited rebuild is useful for
@@ -37,10 +43,9 @@ Dense rebuilds persist after each batch to
 resumes from the last completed batch; changing the stored chunks automatically
 invalidates that checkpoint.
 
-## P6.2 — full-corpus and reranker profile
+## Full-corpus and reranker profile
 
-P6.2 makes the full-corpus scope explicit and protects the active application
-indexes. Run this from `backend/` for a retrieval/indexing profile:
+Run this from `backend/` to profile indexing and retrieval with isolated indexes.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/profile_local.py `
@@ -67,7 +72,7 @@ For a retrieval-only run, `--skip-generation --skip-llm-load` avoids loading the
 embedding, and retrieval. Generation latency remains covered by the P6.1
 component profile.
 
-### P6.2 feasibility result on the current local corpus
+### Feasibility of a full rebuild
 
 The stored catalog contained **36 documents and 1,325 extracted chunks** when
 the isolated run started. The first 32-chunk embedding batch took **185,127 ms**
@@ -94,7 +99,7 @@ full-corpus P6.2 timings. P6.3 now provides the background worker and safe
 incremental path for normal new-document uploads; full rebuilds remain resumable
 maintenance work.
 
-## P6.3 — background and incremental indexing
+## Background and incremental indexing
 
 Normal uploads and re-index requests now return after extraction and queue their
 embedding/index work on a single local worker. New documents append only their
@@ -105,14 +110,9 @@ refreshes documents while they are `processing`.
 
 ## Measurement captured on 2026-07-28
 
-The first completed end-to-end run used the existing 19-chunk indexed corpus.
-Both local model artifacts were available:
-
-The `.env` LLM path still points at a placeholder, so the profiler explicitly
-used the downloaded repository GGUF instead of changing `.env`.
-The runtime resolver now follows the selected local model in
-`backend/models/models_config.json` when an environment path is missing, so a
-fresh offline restart uses the downloaded artifact as well.
+The completed run used a 19-chunk index, cached embeddings model and an
+explicitly selected local GGUF file. The generation measurements below use
+the model backend.
 
 | Component | Result |
 |---|---:|

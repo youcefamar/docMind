@@ -1,4 +1,26 @@
-from services.embedder import EmbeddingService, PDFProcessor
+from io import BytesIO
+
+from services.embedder import DocumentProcessor, EmbeddingService, PDFProcessor
+
+
+def test_office_extraction_with_installed_parsers():
+    import docx
+    import openpyxl
+    import pptx
+
+    document = docx.Document()
+    document.add_paragraph("Example policy")
+    workbook = openpyxl.Workbook()
+    workbook.active["A1"] = "Example policy"
+    presentation = pptx.Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+    slide.shapes.add_textbox(0, 0, 1000000, 1000000).text = "Example policy"
+
+    for extension, sample in [("docx", document), ("xlsx", workbook), ("pptx", presentation)]:
+        buffer = BytesIO()
+        sample.save(buffer)
+        chunks = DocumentProcessor().extract_chunks(buffer.getvalue(), f"policy.{extension}")
+        assert "Example policy" in chunks[0]["text"]
 
 
 def test_pdf_processor_text_cleaning():

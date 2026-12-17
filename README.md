@@ -63,15 +63,15 @@ docmind/
 │   │   ├── folder_sync.py    # Managed knowledge-folder reconciliation
 │   │   ├── indexing_queue.py  # Background CPU indexing worker
 │   │   ├── runtime.py        # Shared local runtime services
-│   │   ├── retriever.py      # Legacy pgvector adapter (P2 replacement)
+│   │   ├── retriever.py      # Legacy pgvector ingestion adapter
 │   │   └── llm.py            # Local Qwen GGUF generation + citation validation
 │   ├── models/contracts.py   # Shared ingestion/retrieval/citation contracts
 │   ├── scripts/profile_local.py # Repeatable CPU profiling harness
 │   ├── Dockerfile
-│   └── requirements.txt
+│   └── pyproject.toml        # Backend dependencies and development extras
 │
 ├── notebooks/                 # Week 1 RAG Prototyping
-│   └── rag_pipeline_demo.ipynb # Line-by-line RAG prototype
+│   └── research-v1.md         # Retrieval and generation experiments
 │
 ├── docker-compose.yml         # One-command full container deployment
 └── .env.example               # Environment variables template
@@ -82,9 +82,13 @@ docmind/
 ##  Quickstart Guide
 
 ### 1. Environment Setup
-No cloud API key is required for the P1 ingestion path. Optionally set the local
-data and managed knowledge-folder directories:
-```bash
+Follow the [local setup guide](docs/setup.md) to provision Qwen3-Embedding-0.6B
+and the Qwen3-4B GGUF before asking questions. Set `DOCMIND_EMBEDDING_MODEL_PATH`
+to the absolute path of the downloaded embedding directory. Without it, documents
+can be extracted but remain partially indexed. No cloud API key is required.
+These optional settings assume the backend starts from `backend/`.
+
+```dotenv
 DOCMIND_DATA_DIR=../data
 DOCMIND_SOURCE_DIR=../data/knowledge
 DOCMIND_SYNC_ON_STARTUP=false
@@ -99,20 +103,28 @@ file that changes while it is being read is retried on the next sync.
 
 ### 2. Local Development
 
-#### Start Backend (FastAPI):
-```bash
+#### Start the backend
+
+From the repository root on Windows x64 with PowerShell and Python 3.11,
+run the following commands. See [setup](docs/setup.md) for other platforms.
+
+```powershell
 cd backend
-python -m venv venv
-# On Windows: venv\Scripts\activate | On Mac/Linux: source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python==0.3.34"
+python -m pip install ".[dev]"
+python -m pip check
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
-FastAPI Swagger documentation will be available at `http://localhost:8000/docs`.
+Open [Swagger](http://127.0.0.1:8000/docs) and check
+[`/api/runtime/status`](http://127.0.0.1:8000/api/runtime/status).
+Both `embedding_ready` and `llm_ready` should be true for local Qwen inference.
 
 #### Start Frontend (Next.js 16):
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 Open `http://localhost:3000` for the workspace overview. The document chat is
@@ -137,7 +149,9 @@ Server Error` page.
 
 ## 🐳 Docker Deployment (One-Command)
 
-Deploy both Next.js frontend and FastAPI backend with persistent vector storage:
+The Compose configuration includes a legacy PostgreSQL service. It lacks
+persistent storage for the current SQLite catalog, indexes and model files.
+Use the local setup above for a persistent workspace.
 ```bash
 docker-compose up --build -d
 ```

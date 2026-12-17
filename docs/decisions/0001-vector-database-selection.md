@@ -25,8 +25,9 @@ CPU time, as the [profiling report](../cpu-profiling.md) illustrates.
 ## Legacy compatibility
 
 The original pgvector approach put relational data and vector lookup in one
-database service. Compose still provisions PostgreSQL. The
-[Fast route](../../backend/routes/chat.py) can call the
-[legacy adapter](../../backend/services/retriever.py) when dense search returns
-no passages. Verify that case and account for any legacy data before retiring
-the service. The current indexing path does not migrate old pgvector rows.
+database service. Compose still provisions PostgreSQL for legacy tooling.
+The [Fast route](../../backend/routes/chat.py) uses the local catalog only.
+An empty search previously incurred a database connection attempt even for
+an intentionally empty category. Fast now refuses without that extra lookup.
+Re-ingest original documents stored only in pgvector through the local API
+before retiring an older installation. No rows are migrated automatically.

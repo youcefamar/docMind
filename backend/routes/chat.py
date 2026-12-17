@@ -6,9 +6,7 @@ from typing import Dict, List, Optional
 from fastapi import APIRouter, HTTPException
 from models.contracts import RetrievalProfile
 from pydantic import BaseModel, Field
-from services.embedder import EmbeddingService
 from services.llm import citation_is_supported, validate_citations
-from services.retriever import VectorStoreService
 from services.runtime import dense_index, llm_service, quality_retriever
 from services.settings import settings
 
@@ -51,10 +49,6 @@ class AskResponse(BaseModel):
     sources: List[SourceResponse]
     citations: List[Dict[str, object]] = Field(default_factory=list)
     retrieval_profile: RetrievalProfile
-
-
-embedder_service = EmbeddingService()
-retriever_service = VectorStoreService()
 
 
 def _dense_sources(question: str, category: Optional[str], top_k: int) -> list[dict]:
@@ -143,14 +137,6 @@ async def ask_question(request: AskRequest):
             sources = _dense_sources(
                 request.question,
                 request.category,
-                top_k=settings.fast_top_k,
-            )
-        if not sources and request.retrieval_profile is RetrievalProfile.FAST:
-            # Transitional fallback for documents indexed by the old pgvector path.
-            query_embeddings = embedder_service.generate_embeddings([request.question])
-            sources = retriever_service.search(
-                query_embedding=query_embeddings,
-                category=request.category,
                 top_k=settings.fast_top_k,
             )
         retrieval_ms = (time.perf_counter() - retrieval_started_at) * 1000

@@ -16,6 +16,29 @@ from services.ingestion import DocumentIngestionService
 
 client = TestClient(app)
 
+
+def test_empty_fast_search_refuses_without_postgres(monkeypatch):
+    class EmptyDense:
+        model_ready = True
+
+        def search(self, question, category, top_k):
+            return []
+
+    connections = []
+    monkeypatch.setattr(chat_route, "dense_index", EmptyDense())
+    monkeypatch.setattr("psycopg2.connect", lambda *args, **kwargs: connections.append(True))
+    response = client.post(
+        "/api/ask",
+        json={"question": "How much leave?", "category": "empty", "retrieval_profile": "fast"},
+    )
+
+    assert connections == []
+    assert response.status_code == 200
+    assert response.json()["sources"] == []
+    assert response.json()["citations"] == []
+    assert response.json()["answer"] == "I don't know based on the provided documents."
+
+
 def test_health_check_endpoint():
     response = client.get("/health")
     assert response.status_code == 200

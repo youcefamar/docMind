@@ -61,9 +61,10 @@ lexical and vector scores as interchangeable. Without a reranker, the fused
 order determines the results. Quality returns HTTP 501 if its required
 indexes are unavailable.
 
-The [chat route](../backend/routes/chat.py) retains a legacy pgvector lookup
-when Fast returns no sources. The [storage decision](decisions/0001-vector-database-selection.md)
-explains how this affects deployment.
+When Fast finds no matching passages, the [chat route](../backend/routes/chat.py)
+returns the standard refusal with empty sources and citations. It never queries
+PostgreSQL. See the [storage decision](decisions/0001-vector-database-selection.md)
+for legacy installations.
 
 ## From evidence to citations
 

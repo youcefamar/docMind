@@ -40,7 +40,8 @@ dev = [
 
 [tool.pytest.ini_options]
 minversion = "8.0"
-addopts = "-ra -q --cov=. --cov-report=term-missing"
+# Redirecting native file descriptors can prevent FAISS DLL initialization on Windows.
+addopts = "-ra -q --capture=sys --cov=. --cov-report=term-missing"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 

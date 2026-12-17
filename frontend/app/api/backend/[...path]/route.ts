@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { backend, sessionCookie } from '@/lib/backend';
 
 type Context = { params: Promise<{ path: string[] }> };
-const allowed = /^(session|ask|upload|docs|config|runtime\/status|sources\/(sync|status)|doc\/[a-zA-Z0-9_-]+(\/reindex)?|models(\/[a-zA-Z0-9_-]+)?)$/;
+const allowed = /^(session|search|ask|upload|docs|config|runtime\/status|sources\/(sync|status)|doc\/[a-zA-Z0-9_-]+(\/(reindex|preview|download))?|models(\/[a-zA-Z0-9_-]+)?)$/;
 
 async function forward(request: NextRequest, context: Context) {
   const path = (await context.params).path.join('/');
@@ -29,8 +29,18 @@ async function forward(request: NextRequest, context: Context) {
     body: request.body, signal: request.signal,
   };
   try {
-    const upstream = await fetch(backend(['config', 'models'].includes(path) ? path + '/' : path), options);
+    const url = backend(['config', 'models'].includes(path) ? path + '/' : path);
+    if (path.endsWith('/preview')) url.search = request.nextUrl.search;
+    const upstream = await fetch(url, options);
     const responseHeaders = { 'Cache-Control': 'private, no-store', 'Content-Type': 'application/json' };
+    if (path.endsWith('/download') && upstream.ok) {
+      return new NextResponse(upstream.body, { headers: {
+        ...responseHeaders,
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': upstream.headers.get('content-disposition') || 'attachment',
+        'X-Content-Type-Options': 'nosniff',
+      }});
+    }
     if (login && upstream.ok) {
       const session = await upstream.json();
       const response = NextResponse.json({ authenticated: true }, { headers: responseHeaders });

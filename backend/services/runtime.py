@@ -67,7 +67,7 @@ quality_retriever: QualityRetriever | None = None
 if dense_index is not None:
     quality_retriever = QualityRetriever(dense_index, bm25_index, reranker)
 
-llm_service = LLMService()
+llm_service = LLMService(auto_load=settings.generation_enabled)
 
 
 logger = logging.getLogger("docmind.index")

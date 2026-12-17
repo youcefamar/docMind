@@ -109,3 +109,35 @@ class IngestionJob(BaseModel):
     status: DocumentStatus
     chunks_created: int = Field(default=0, ge=0)
     error_detail: Optional[str] = None
+
+
+class SearchMode(str, Enum):
+    KEYWORD = "keyword"
+    SEMANTIC = "semantic"
+    HYBRID = "hybrid"
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=512)
+    category: str | None = None
+    mode: SearchMode = SearchMode.KEYWORD
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class Passage(BaseModel):
+    document_id: str
+    filename: str
+    category: str
+    chunk_id: str
+    chunk_index: int
+    chunk_count: int
+    location_type: str
+    location_value: str
+    total_pages: int
+    excerpt: str
+
+
+class SearchResponse(BaseModel):
+    results: list[Passage]
+    elapsed_ms: float
+    mode: SearchMode

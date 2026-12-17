@@ -199,6 +199,8 @@ class LLMService:
 
         self.local_llm = None
         self.model_ready = False
+        if not settings.generation_enabled:
+            return
         self.backend = "extractive-fallback"
         model_file = Path(self.model_path) if self.model_path else None
         if not HAS_LLAMA_CPP or model_file is None or not model_file.is_file():
@@ -233,9 +235,9 @@ class LLMService:
             return DEFAULT_REFUSAL, 0.0, "Low"
 
         profile = retrieval_profile.casefold()
-        max_similarity = max((float(s.get("similarity", 0.0)) for s in sources), default=0.0)
+        max_similarity = max((float(s.get("similarity") or 0.0) for s in sources), default=0.0)
         min_score, medium_score, high_score = self._score_thresholds(profile)
-        if max_similarity < min_score:
+        if profile != "selected" and max_similarity < min_score:
             return DEFAULT_REFUSAL, round(max_similarity, 2), "Low"
 
         messages = self._build_messages(question, sources, chat_history or [])
@@ -279,6 +281,10 @@ class LLMService:
             # The answer remains grounded and the fallback label is always valid.
             answer = f"{answer.rstrip()}\n\nSources: [S1]"
             citations = validate_citations(answer, sources)
+
+        if profile == "selected":
+            # The user chose this passage. There is no retriever score to calibrate.
+            return answer, 0.0, "Unscored"
 
         confidence_score, confidence_label = self._calculate_confidence(
             answer,

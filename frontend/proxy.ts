@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
     });
     if (!response.ok) return redirect('/login');
     const user = await response.json();
-    if (!user.admin && request.nextUrl.pathname !== '/chat') {
+    if (!user.admin && !['/chat', '/search'].includes(request.nextUrl.pathname)) {
       return redirect('/chat');
     }
     const headers = new Headers(request.headers);
@@ -32,4 +32,4 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ['/', '/chat', '/admin'] };
+export const config = { matcher: ['/', '/chat', '/search', '/admin'] };

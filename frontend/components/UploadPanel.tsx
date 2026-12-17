@@ -463,7 +463,7 @@ export default function UploadPanel() {
                   <tr key={doc.id} className="transition-colors hover:bg-[#fafaf9]">
                     <td className="flex items-center gap-2 p-3 font-medium text-slate-700">
                       <FileText className="h-4 w-4 flex-shrink-0 text-slate-400" />
-                      <span className="truncate max-w-xs">{doc.filename}</span>
+                      <a className="truncate max-w-xs hover:underline" href={`/search?document=${encodeURIComponent(doc.id)}`}>{doc.filename}</a>
                     </td>
                     <td className="p-3">
                       <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
@@ -487,14 +487,14 @@ export default function UploadPanel() {
                     </td>
                     <td className="p-3 text-right">
                       <div className="flex justify-end gap-1">
-                        {doc.status !== 'indexed' && (
+                        {['failed', 'partially_indexed'].includes(doc.status) && (
                           <button
                             type="button"
                             onClick={() => handleReindex(doc.id, doc.filename)}
                             className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
-                            title="Re-index document"
+                            title="Retry indexing"
                           >
-                            <RefreshCw className="w-4 h-4" />
+                            <span className="flex items-center gap-1"><RefreshCw className="w-4 h-4" />Retry</span>
                           </button>
                         )}
                         <button

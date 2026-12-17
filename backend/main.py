@@ -22,6 +22,7 @@ from routes.chat import router as chat_router  # noqa: E402
 from routes.config import router as config_router  # noqa: E402
 from routes.documents import router as docs_router  # noqa: E402
 from routes.models import router as models_router  # noqa: E402
+from routes.search import router as search_router  # noqa: E402
 from routes.sources import router as sources_router  # noqa: E402
 from routes.status import router as status_router  # noqa: E402
 from services.settings import settings  # noqa: E402
@@ -64,7 +65,7 @@ app.add_middleware(
 )
 
 app.include_router(session.router)
-for router in (chat_router, config_router, docs_router, status_router):
+for router in (chat_router, search_router, config_router, docs_router, status_router):
     app.include_router(router, dependencies=[Depends(session.current_user)])
 for router in (models_router, sources_router):
     app.include_router(router, dependencies=[Depends(session.administrator)])

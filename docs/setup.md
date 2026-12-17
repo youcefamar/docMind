@@ -34,6 +34,12 @@ python -m pytest tests/test_embedder.py -k office -q
 
 ## 2. Provision the models
 
+For keyword search and previews only, skip this section. Set
+`DOCMIND_GENERATION_ENABLED=false`, leave the embedding and reranker paths
+empty and continue with account setup and startup. After uploading documents
+open [Search](http://localhost:3000/search). To add semantic and hybrid search
+later, provision embeddings, restart and retry indexing in **Sources**.
+
 Download the embedding model once. From `backend/`, the following command
 places the selected revision in the ignored data directory.
 

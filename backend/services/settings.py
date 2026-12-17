@@ -30,6 +30,7 @@ class RuntimeSettings:
     allowed_origins: tuple[str, ...]
     data_dir: Path
     source_dir: Path
+    generation_enabled: bool
     sync_on_startup: bool
     categories: tuple[str, ...]
     default_category: str
@@ -75,6 +76,7 @@ class RuntimeSettings:
             source_dir=Path(
                 os.getenv("DOCMIND_SOURCE_DIR", str(default_data_dir / "knowledge"))
             ),
+            generation_enabled=os.getenv("DOCMIND_GENERATION_ENABLED", "true").lower() in {"true", "1", "yes"},
             sync_on_startup=os.getenv("DOCMIND_SYNC_ON_STARTUP", "false").lower()
             in {"1", "true", "yes", "on"},
             categories=categories,

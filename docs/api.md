@@ -11,6 +11,48 @@ Uploads accept at most 16 files per request and a combined file budget of
 `DOCMIND_MAX_FILE_SIZE_MB` plus 64 KiB of multipart overhead. Split larger batches.
 A failed file does not roll back earlier files in the same batch.
 
+## Passage search and previews
+
+Send a bearer token with each request. `POST /api/search` accepts the following body.
+
+```json
+{"query":"MN-047","mode":"keyword","category":"Operations","limit":5}
+```
+
+Only `query` is required (1–512 characters). Omit `category` to search every
+category granted to the account. The default limit is 5, with a maximum of 20.
+Results contain the document and chunk IDs, filename, category, location,
+zero-based chunk index, excerpt and document counts. The response includes
+`mode` and server-side `elapsed_ms`. Empty results return an empty array.
+
+- **keyword** (default) scans extracted SQLite chunks. Matching ignores case
+  and retains punctuation in identifiers. Exact substrings in text rank first,
+  then matches in filenames, then passages containing all whitespace-separated
+  terms across text and filename. This scan is linear in the authorized corpus.
+- **semantic** uses the local query embedder and FAISS.
+- **hybrid** uses the Quality pipeline with FAISS, BM25, reciprocal rank fusion
+  and the configured optional reranker. Both vector modes can return approximate
+  matches. They return 503 when a required index or model is unavailable.
+
+No search mode calls generation. To keep a provisioned GGUF out of memory,
+set `DOCMIND_GENERATION_ENABLED=false` and restart the backend or recreate
+the Compose services. For keyword-only startup leave the embedding and
+reranker paths unset and omit their weights.
+
+Use `GET /api/doc/{id}/preview?index=0` to read one extracted passage.
+`?page=2` jumps to the first extracted passage on page, slide or worksheet
+two and takes precedence over index. A location without extracted text returns
+404. Word documents are presented as continuous extracted text. The preview
+does not reproduce Office formatting. `GET /api/doc/{id}/download` returns
+the original as an attachment. Unauthorized IDs return 404 for both endpoints.
+The web PDF viewer downloads the original into browser memory on demand.
+
+For an optional question, send `question` and a search result's `chunk_id` as
+`evidence_chunk_id` to `POST /api/ask`. The server rechecks access, loads the
+current passage from SQLite and ignores conversation history. The only source
+is `[S1]`. Its similarity is null and there is no retrieval confidence estimate.
+This path returns 503 without a local generation model.
+
 ## 1. Ask Question
 `POST /api/ask`
 ```json

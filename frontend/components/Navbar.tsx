@@ -4,14 +4,13 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Bot,
+  Search,
   BrainCircuit,
   Database,
   LayoutDashboard,
   MessageSquare,
   LogOut,
   PanelLeftClose,
-  Settings,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -34,11 +33,10 @@ interface RecentQuestion {
 }
 
 const primaryNavigation: NavigationItem[] = [
+  { href: '/search', label: 'Search', icon: Search },
   { href: '/chat', label: 'Chat', icon: MessageSquare },
   { href: '/', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin', label: 'Sources', icon: Database },
-  { label: 'Agents', icon: Bot },
-  { label: 'Settings', icon: Settings },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -118,7 +116,7 @@ function useRecentQuestions() {
 }
 
 export default function Navbar({username, admin}: {username: string; admin: boolean}) {
-  const navigation = admin ? primaryNavigation : primaryNavigation.filter(item => item.href === '/chat');
+  const navigation = admin ? primaryNavigation : primaryNavigation.filter(item => item.href === '/chat' || item.href === '/search');
   useEffect(() => {
     function refresh(event: StorageEvent) {
       if (event.key === 'docmind.session-change') {

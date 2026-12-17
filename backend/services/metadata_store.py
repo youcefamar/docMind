@@ -251,6 +251,45 @@ class MetadataStore:
                 ],
             )
 
+    def keyword_ids(self, query: str, categories: frozenset[str] | None, limit: int) -> list[str]:
+        """Search current extracted text, even before the vector worker runs."""
+        phrase = query.casefold()
+        terms = tuple(dict.fromkeys(phrase.split()))
+
+        def relevance(filename: str, text: str) -> int:
+            name, body = filename.casefold(), text.casefold()
+            if phrase in body:
+                return 3
+            if phrase in name:
+                return 2
+            return int(all(term in body or term in name for term in terms))
+
+        grants = sorted(categories or ())
+        where = ""
+        if categories is not None:
+            if not grants:
+                return []
+            where = "WHERE d.category IN (" + ",".join("?" for _ in grants) + ")"
+        with self._connect() as db:
+            db.create_function("relevance", 2, relevance, deterministic=True)
+            rows = db.execute(
+                f"""SELECT c.id, relevance(d.filename, c.text) AS score
+                    FROM chunks c JOIN documents d ON d.id = c.document_id
+                    {where} {"AND" if where else "WHERE"} score > 0
+                    ORDER BY score DESC, c.chunk_index, d.filename, c.id LIMIT ?""",
+                (*grants, limit),
+            )
+            return [row["id"] for row in rows]
+
+    def preview_chunk(self, document_id: str, index: int, page: int | None) -> Optional[ChunkRecord]:
+        selector = "location_value" if page is not None else "chunk_index"
+        with self._connect() as db:
+            row = db.execute(
+                f"SELECT * FROM chunks WHERE document_id=? AND {selector}=? ORDER BY chunk_index LIMIT 1",
+                (document_id, str(page) if page is not None else index),
+            ).fetchone()
+        return ChunkRecord(**dict(row)) if row else None
+
     def get_chunks(self, document_id: str) -> list[ChunkRecord]:
         with self._connect() as connection:
             rows = connection.execute(

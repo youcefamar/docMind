@@ -3,6 +3,7 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
+      DOCMIND_GENERATION_ENABLED: ${DOCMIND_GENERATION_ENABLED:-true}
       DOCMIND_DATA_DIR: /storage
       DOCMIND_SOURCE_DIR: /storage/knowledge
       DOCMIND_MODELS_DIR: /weights

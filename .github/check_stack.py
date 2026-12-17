@@ -43,6 +43,11 @@ payload = (b'--sample\r\nContent-Disposition: form-data; name="files"; filename=
            b'Content-Type: text/plain\r\n\r\nSample handbook\r\n--sample--\r\n')
 row = request("upload", "POST", payload, content_type="multipart/form-data; boundary=sample")[0]
 assert row["status"] == "partially_indexed"
+search_body = json.dumps({"query": "handbook"}).encode()
+hit, = request("search", "POST", search_body)["results"]
+assert hit["document_id"] == row["doc_id"]
+preview_path = "doc/" + row["doc_id"] + "/preview"
+assert request(preview_path)["excerpt"] == "Sample handbook"
 subprocess.run(["docker", "compose", "up", "--force-recreate", "--wait",
                 "--wait-timeout", "240"], check=True)
 assert request("docs")[0]["id"] == row["doc_id"]
@@ -52,5 +57,8 @@ login("reader", "--categories", "HR")
 with client.open(origin + "/admin", timeout=30) as page:
     assert page.url == origin + "/chat"
 assert request("docs") == []
+assert request("search", "POST", search_body)["results"] == []
+request(preview_path, expected=404)
+request("doc/" + row["doc_id"] + "/download", expected=404)
 request("doc/" + row["doc_id"], "DELETE", expected=403)
 print("Authentication, upload, persistence, logout and reader isolation passed.")

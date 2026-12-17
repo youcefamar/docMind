@@ -14,6 +14,29 @@ setup, documents and queries stay on the machine. No cloud inference key is requ
 
 ## Try the demo
 
+### Find a passage without a model
+
+Follow the [setup guide](docs/setup.md), skipping model provisioning. Sign in
+as an administrator and upload the [handbook](demo/Staff-Handbook.pdf) and
+the two [fictional maintenance logs](demo/search) in **Sources**.
+Open [Search](http://localhost:3000/search) and choose **Keyword**.
+Even documents marked partially indexed are searchable after text extraction.
+
+| Search for | Verify in the preview |
+| --- | --- |
+| `annual leave` | The handbook grants 24 days on page 2. Open the PDF to compare. |
+| `MN-047` | The French log schedules the next inspection for 12 June 2026. |
+| `MN-074` | The English log schedules it for 18 June 2026. |
+| `MN-099` | No such record appears in the samples. |
+
+![Search results and preview of the passage on page 2](docs/assets/search.png)
+
+With local embeddings and indexed documents, switch to **Semantic** or
+**Hybrid** to search by meaning. With a local LLM, **Ask about this passage**
+uses only the selected excerpt. See [search behavior and limits](docs/api.md#passage-search-and-previews).
+
+### Ask across documents
+
 The [fictional staff handbook](demo/Staff-Handbook.pdf) is two pages long.
 Open page 2 to check the answer shown above. The [document library screenshot](docs/assets/library.png)
 shows the same PDF after indexing.

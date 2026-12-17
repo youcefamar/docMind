@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from models.contracts import Principal, RetrievalProfile
 from pydantic import BaseModel, Field
+from routes.search import selected_passage
 from routes.session import current_user
 from services.llm import citation_is_supported, validate_citations
 from services.runtime import dense_index, llm_service, quality_retriever
@@ -22,6 +23,7 @@ class ChatMessage(BaseModel):
 
 
 class AskRequest(BaseModel):
+    evidence_chunk_id: str | None = Field(None, min_length=1, max_length=512)
     question: str = Field(..., min_length=1, json_schema_extra={"example": "What is the remote work policy?"})
     category: Optional[str] = Field("All", description="Configured category filter or All")
     chat_history: Optional[List[Dict[str, str]]] = Field(
@@ -38,7 +40,7 @@ class SourceResponse(BaseModel):
     page_number: int
     total_pages: int
     excerpt: str
-    similarity: float
+    similarity: float | None
     rank: Optional[int] = None
     location_type: str = "page"
     location_value: str = "1"
@@ -102,7 +104,14 @@ async def ask_question(request: AskRequest, user: Principal = Depends(current_us
     )
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
-    if request.retrieval_profile is RetrievalProfile.QUALITY and (
+    evidence = None
+    if request.evidence_chunk_id:
+        evidence = selected_passage(request.evidence_chunk_id, user)
+        if not llm_service.model_ready:
+            raise HTTPException(503, "Local generation unavailable. The passage is still readable.")
+        if request.category and request.category.casefold() not in {"all", evidence.category.casefold()}:
+            raise HTTPException(403, "Category unavailable.")
+    if evidence is None and request.retrieval_profile is RetrievalProfile.QUALITY and (
         quality_retriever is None or not quality_retriever.ready
     ):
         raise HTTPException(
@@ -112,7 +121,16 @@ async def ask_question(request: AskRequest, user: Principal = Depends(current_us
 
     try:
         retrieval_started_at = time.perf_counter()
-        if request.retrieval_profile is RetrievalProfile.QUALITY:
+        if evidence:
+            sources = [{
+                "doc_id": evidence.document_id, "chunk_id": evidence.chunk_id,
+                "filename": evidence.filename, "category": evidence.category,
+                "page_number": int(evidence.location_value) if evidence.location_value.isdigit() else 1,
+                "total_pages": evidence.total_pages, "excerpt": evidence.excerpt,
+                "location_type": evidence.location_type, "location_value": evidence.location_value,
+                "rank": 1, "similarity": None,
+            }]
+        elif request.retrieval_profile is RetrievalProfile.QUALITY:
             quality_results = quality_retriever.search(
                 request.question,
                 category=scope,
@@ -161,20 +179,20 @@ async def ask_question(request: AskRequest, user: Principal = Depends(current_us
         )
         for source in sources:
             logger.info(
-                "[ASK] source rank=%s file=%s location=%s:%s score=%.3f",
+                "[ASK] source rank=%s file=%s location=%s:%s score=%s",
                 source.get("rank"),
                 source.get("filename"),
                 source.get("location_type", "page"),
                 source.get("location_value", source.get("page_number", "1")),
-                float(source.get("similarity", 0.0)),
+                source.get("similarity"),
             )
 
         generation_started_at = time.perf_counter()
         answer, confidence_score, confidence_label = llm_service.generate_answer(
             question=request.question,
             sources=sources,
-            chat_history=request.chat_history,
-            retrieval_profile=request.retrieval_profile.value,
+            chat_history=[] if evidence else request.chat_history,
+            retrieval_profile="selected" if evidence else request.retrieval_profile.value,
         )
         generation_ms = (time.perf_counter() - generation_started_at) * 1000
         citations = [

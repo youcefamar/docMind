@@ -9,8 +9,27 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from services.settings import settings
+
+
+class Principal(BaseModel):
+    username: str = Field(pattern=r"^[A-Za-z0-9_.@-]{1,80}$")
+    admin: bool = False
+    categories: frozenset[str] = frozenset()
+
+    def permits(self, category: str) -> bool:
+        return self.admin or category in self.categories
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(max_length=80)
+    password: SecretStr = Field(max_length=256)
+
+
+class SessionToken(BaseModel):
+    access_token: str
+    expires_in: int
 
 
 class DocumentStatus(str, Enum):

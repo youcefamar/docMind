@@ -1,10 +1,11 @@
+import codecs
 import datetime
 import io
 import logging
 import re
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, BinaryIO, Dict, List, Optional
 
 import pypdf
 from services.settings import settings
@@ -37,6 +38,10 @@ EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
 logger = logging.getLogger("docmind.embedding")
 
 
+def _stream(content: bytes | BinaryIO) -> BinaryIO:
+    return io.BytesIO(content) if isinstance(content, bytes) else content
+
+
 class DocumentProcessor:
     def __init__(self, chunk_size: Optional[int] = None, overlap: Optional[int] = None):
         self.chunk_size = chunk_size if chunk_size is not None else settings.chunk_size_chars
@@ -44,7 +49,7 @@ class DocumentProcessor:
 
     def extract_chunks(
         self,
-        file_bytes: bytes,
+        file_bytes: bytes | BinaryIO,
         filename: str,
         category: Optional[str] = None,
         doc_id: Optional[str] = None
@@ -69,7 +74,10 @@ class DocumentProcessor:
             pages_text = self._parse_xlsx(file_bytes)
         else:
             # Fallback for plain text / markdown files
-            raw_text = file_bytes.decode('utf-8', errors='ignore')
+            stream = _stream(file_bytes)
+            raw_text = "".join(codecs.iterdecode(
+                iter(lambda: stream.read(65536), b""), "utf-8", errors="ignore"
+            ))
             pages_text = [raw_text]
 
         num_pages = len(pages_text) or 1
@@ -100,21 +108,21 @@ class DocumentProcessor:
 
         return chunks
 
-    def _parse_pdf(self, file_bytes: bytes) -> List[str]:
-        reader = pypdf.PdfReader(io.BytesIO(file_bytes))
+    def _parse_pdf(self, file_bytes: bytes | BinaryIO) -> List[str]:
+        reader = pypdf.PdfReader(_stream(file_bytes))
         return [(p.extract_text() or "") for p in reader.pages]
 
-    def _parse_docx(self, file_bytes: bytes) -> List[str]:
+    def _parse_docx(self, file_bytes: bytes | BinaryIO) -> List[str]:
         if not docx:
             return [""]
-        doc = docx.Document(io.BytesIO(file_bytes))
+        doc = docx.Document(_stream(file_bytes))
         full_text = "\n".join([p.text for p in doc.paragraphs if p.text.strip()])
         return [full_text]
 
-    def _parse_pptx(self, file_bytes: bytes) -> List[str]:
+    def _parse_pptx(self, file_bytes: bytes | BinaryIO) -> List[str]:
         if not pptx:
             return [""]
-        prs = pptx.Presentation(io.BytesIO(file_bytes))
+        prs = pptx.Presentation(_stream(file_bytes))
         slides_text = []
         for slide in prs.slides:
             slide_content = []
@@ -124,10 +132,10 @@ class DocumentProcessor:
             slides_text.append("\n".join(slide_content))
         return slides_text
 
-    def _parse_xlsx(self, file_bytes: bytes) -> List[str]:
+    def _parse_xlsx(self, file_bytes: bytes | BinaryIO) -> List[str]:
         if not openpyxl:
             return [""]
-        wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
+        wb = openpyxl.load_workbook(_stream(file_bytes), data_only=True)
         sheets_text = []
         for sheet in wb.worksheets:
             rows_str = []

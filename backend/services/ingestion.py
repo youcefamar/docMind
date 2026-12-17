@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import logging
 import os
+import shutil
+import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Iterable, Optional
+from typing import BinaryIO, Callable, Iterable, Optional
 
 from models.contracts import (
     ChunkRecord,
@@ -22,6 +25,27 @@ from pydantic import BaseModel
 from services.embedder import DocumentProcessor
 from services.metadata_store import MetadataStore
 from services.settings import settings
+
+
+def _size(content: bytes | BinaryIO) -> int:
+    if isinstance(content, bytes):
+        return len(content)
+    size = content.seek(0, os.SEEK_END)
+    content.seek(0)
+    return size
+
+
+def _store_original(path: Path, content: bytes | BinaryIO) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stream = io.BytesIO(content) if isinstance(content, bytes) else content
+    stream.seek(0)
+    tmp = tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False)
+    try:
+        with tmp:
+            shutil.copyfileobj(stream, tmp, length=1024 * 1024)
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
 
 
 class IngestionError(ValueError):
@@ -68,12 +92,12 @@ class DocumentIngestionService:
     def validate_upload(
         self,
         filename: str,
-        content: bytes,
+        content: bytes | BinaryIO,
         content_type: Optional[str] = None,
     ) -> str:
         del content_type  # MIME headers are client-controlled; signatures are authoritative.
 
-        if not filename or "\x00" in filename or Path(filename).name != filename:
+        if not filename or filename in (".", "..") or any(c in filename for c in ("/", "\\", ":")) or "\x00" in filename or Path(filename).name != filename:
             raise IngestionError("invalid_filename", "Filename must be a simple local filename.")
 
         extension = Path(filename).suffix.lower()
@@ -82,14 +106,19 @@ class DocumentIngestionService:
                 "unsupported_extension",
                 f"Unsupported file type '{extension or '[none]'}'.",
             )
-        if not content:
+        size = _size(content)
+        if not size:
             raise IngestionError("empty_file", "The uploaded file is empty.")
-        if len(content) > self.max_file_size:
+        if size > self.max_file_size:
             raise IngestionError(
                 "file_too_large",
                 f"The file exceeds the {self.max_file_size // (1024 * 1024)} MB limit.",
             )
 
+        if not isinstance(content, bytes):
+            header = content.read(8)
+            content.seek(0)
+            content = header
         if extension == ".pdf" and not content.startswith(b"%PDF-"):
             raise IngestionError("invalid_signature", "The file is not a valid PDF signature.")
         if extension in self.OFFICE_EXTENSIONS and not content.startswith(b"PK"):
@@ -106,13 +135,17 @@ class DocumentIngestionService:
         return datetime.now(timezone.utc)
 
     @staticmethod
-    def _hash(content: bytes) -> str:
-        return hashlib.sha256(content).hexdigest()
+    def _hash(content: bytes | BinaryIO) -> str:
+        if isinstance(content, bytes):
+            return hashlib.sha256(content).hexdigest()
+        digest = hashlib.file_digest(content, "sha256").hexdigest()
+        content.seek(0)
+        return digest
 
     def ingest(
         self,
         filename: str,
-        content: bytes,
+        content: bytes | BinaryIO,
         category: Optional[str] = None,
         replace: bool = False,
         indexer: Optional[Indexer] = None,
@@ -123,7 +156,7 @@ class DocumentIngestionService:
         logger.info(
             "[UPLOAD] start 📤 file=%s size_bytes=%d category=%s embedding_enabled=%s",
             filename or "<missing>",
-            len(content),
+            _size(content),
             category or settings.default_category,
             bool(indexer),
         )
@@ -169,6 +202,13 @@ class DocumentIngestionService:
                 f"A different document named '{filename}' already exists; set replace=true to replace it.",
             )
 
+        # A replacement must never relabel existing chunks while extraction runs.
+        target_category = (category or "").strip()
+        if existing_name and replace:
+            if target_category and target_category != existing_name.category:
+                raise IngestionError("category_conflict", "Cannot change category during replacement.")
+            target_category = existing_name.category
+
         document_id = existing_name.id if existing_name and replace else str(uuid.uuid4())
         job_id = str(uuid.uuid4())
         now = self._now()
@@ -177,8 +217,8 @@ class DocumentIngestionService:
             id=document_id,
             filename=filename,
             sha256=digest,
-            size_bytes=len(content),
-            category=category.strip() if category and category.strip() else settings.default_category,
+            size_bytes=_size(content),
+            category=target_category or settings.default_category,
             status=DocumentStatus.QUEUED,
             original_path=str(original_path),
             created_at=existing_name.created_at if existing_name and replace else now,
@@ -195,11 +235,6 @@ class DocumentIngestionService:
             document.updated_at = self._now()
             self.metadata_store.save_document(document)
             self.metadata_store.save_job(job, document.updated_at.isoformat(), document.updated_at.isoformat())
-
-            original_path.parent.mkdir(parents=True, exist_ok=True)
-            temporary_path = original_path.with_suffix(f"{original_path.suffix}.tmp")
-            temporary_path.write_bytes(content)
-            os.replace(temporary_path, original_path)
 
             stage = "extraction"
             extraction_started_at = time.perf_counter()
@@ -221,6 +256,8 @@ class DocumentIngestionService:
                 (time.perf_counter() - extraction_started_at) * 1000,
             )
 
+            stage = "persist_original"
+            _store_original(original_path, content)
             stage = "persist_content"
             blocks_by_id: dict[str, DocumentBlock] = {}
             chunks: list[ChunkRecord] = []

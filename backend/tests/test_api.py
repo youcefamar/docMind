@@ -1,10 +1,12 @@
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from main import app
 from models.contracts import (
     DocumentRecord,
     DocumentStatus,
+    Principal,
     RetrievalProfile,
     RetrievalResult,
 )
@@ -12,9 +14,15 @@ from routes import chat as chat_route
 from routes import documents as documents_route
 from routes import models as models_route
 from routes import sources as sources_route
+from routes.session import current_user
 from services.ingestion import DocumentIngestionService
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def admin_contract(monkeypatch):
+    monkeypatch.setitem(app.dependency_overrides, current_user, lambda: Principal(username="owner", admin=True))
 
 
 def test_empty_fast_search_refuses_without_postgres(monkeypatch):

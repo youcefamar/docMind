@@ -25,7 +25,7 @@ CPU time, as the [profiling report](../cpu-profiling.md) illustrates.
 ## Legacy compatibility
 
 The original pgvector approach put relational data and vector lookup in one
-database service. Compose still provisions PostgreSQL for legacy tooling.
+database service. Compose now uses SQLite. Legacy tooling requires an explicit DATABASE_URL.
 The [Fast route](../../backend/routes/chat.py) uses the local catalog only.
 An empty search previously incurred a database connection attempt even for
 an intentionally empty category. Fast now refuses without that extra lookup.

@@ -1,37 +1,22 @@
-# Security Policy 🔒
+# Security policy
 
-## Supported Versions
+DocMind targets a trusted local workstation. Keep the web port on loopback and
+the backend private. For shared deployments, review TLS, login rate limits,
+host access, backup encryption and document parser isolation first.
 
-Only the latest release version of **DocMind** receives security updates.
+FastAPI enforces admin and category permissions. Local administrators with
+filesystem or Docker access can read documents and change accounts. SQLite,
+indexes and originals are stored unencrypted by the application. Use disk
+encryption and limit access to the data directory and model files.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| < 1.0   | :x:                |
+Passwords use salted [scrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+The database stores digests of opaque session tokens. See the
+[deployment guide](docs/deployment.md) for session revocation and backups.
 
----
+## Reporting a vulnerability
 
-## 🛡️ Reporting a Vulnerability
-
-We take document data security seriously. DocMind is designed for enterprise internal knowledge management, meaning data privacy and access control are paramount.
-
-### How to Report
-If you discover a security vulnerability or security flaw within DocMind:
-
-1. **Do NOT open a public GitHub issue.**
-2. Send an email directly to `security@docmind.internal` with:
-   - Description of the vulnerability.
-   - Steps to reproduce or proof-of-concept.
-   - Impact assessment on document data privacy or system authorization.
-
-### Response Timeline
-- **Acknowledgement**: Within 24 hours.
-- **Initial Assessment**: Within 3 business days.
-- **Patch & Release**: Priority hotfix within 7 business days.
-
----
-
-## 🔑 Data Privacy & LLM Compliance
-- Document contents uploaded to DocMind are processed locally for embedding generation.
-- Vector embeddings are stored in isolated local ChromaDB databases or secure self-hosted pgvector instances.
-- External API calls to Groq transmit only retrieved relevant context chunks over TLS.
+Use GitHub's private vulnerability reporting option if available, or contact
+the repository maintainer privately through their GitHub profile. Include
+the affected revision, impact and a minimal reproduction using synthetic
+documents. Keep credentials, tokens and confidential files out of reports
+and public issues.

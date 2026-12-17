@@ -67,7 +67,7 @@ function restoreChatSession(): {
   selectedCategory: string;
 } | null {
   try {
-    const raw = window.localStorage.getItem(CHAT_SESSION_STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(CHAT_SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
@@ -142,7 +142,7 @@ export default function ChatWindow() {
   useEffect(() => {
     if (!isChatSessionRestored) return;
     try {
-      window.localStorage.setItem(
+      window.sessionStorage.setItem(
         CHAT_SESSION_STORAGE_KEY,
         JSON.stringify({
           version: 1,
@@ -259,7 +259,7 @@ export default function ChatWindow() {
 
   const handleClearChat = () => {
     try {
-      window.localStorage.removeItem(CHAT_SESSION_STORAGE_KEY);
+      window.sessionStorage.removeItem(CHAT_SESSION_STORAGE_KEY);
     } catch (error) {
       console.warn('Unable to clear the local DocMind chat session:', error);
     }

@@ -9,7 +9,7 @@ import {
   Database,
   LayoutDashboard,
   MessageSquare,
-  MoreHorizontal,
+  LogOut,
   PanelLeftClose,
   Settings,
 } from 'lucide-react';
@@ -96,7 +96,7 @@ function useRecentQuestions() {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem('docmind.chat-session.v1');
+      const raw = window.sessionStorage.getItem('docmind.chat-session.v1');
       if (!raw) return;
       const session = JSON.parse(raw) as { messages?: StoredChatMessage[] };
       const recent = (session.messages ?? [])
@@ -117,9 +117,31 @@ function useRecentQuestions() {
   return questions;
 }
 
-export default function Navbar() {
+export default function Navbar({username, admin}: {username: string; admin: boolean}) {
+  const navigation = admin ? primaryNavigation : primaryNavigation.filter(item => item.href === '/chat');
+  useEffect(() => {
+    function refresh(event: StorageEvent) {
+      if (event.key === 'docmind.session-change') {
+        window.sessionStorage.removeItem('docmind.chat-session.v1');
+        window.location.reload();
+      }
+    }
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, []);
+  async function signOut() {
+    const response = await fetch('/api/backend/session', {method: 'DELETE'}).catch(() => null);
+    if (!response?.ok) {
+      window.alert('Sign out failed. Check the local API and retry.');
+      return;
+    }
+    window.sessionStorage.removeItem('docmind.chat-session.v1');
+    window.localStorage.setItem('docmind.session-change', crypto.randomUUID());
+    window.location.replace('/login');
+  }
+  const logout = <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out" className="p-2 text-slate-500 hover:text-slate-950"><LogOut className="h-4 w-4" /></button>;
   const recentQuestions = useRecentQuestions();
-  const mobileNavigation = primaryNavigation.filter((item) => item.href);
+  const mobileNavigation = navigation.filter((item) => item.href);
 
   return (
     <>
@@ -135,6 +157,7 @@ export default function Navbar() {
           {mobileNavigation.map((item) => (
             <NavigationLink item={item} compact key={item.label} />
           ))}
+          {logout}
         </nav>
       </header>
 
@@ -159,7 +182,7 @@ export default function Navbar() {
 
         <div className="flex min-h-0 flex-1 flex-col px-4 py-4">
           <nav className="space-y-1" aria-label="Main navigation">
-            {primaryNavigation.map((item) => (
+            {navigation.map((item) => (
               <NavigationLink item={item} key={item.label} />
             ))}
           </nav>
@@ -198,10 +221,10 @@ export default function Navbar() {
                 DM
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-medium text-[#31363b]">Local user</span>
-                <span className="block text-[10px] text-[#8a9299]">Private workspace</span>
+                <span className="block truncate text-[12px] font-medium text-[#31363b]">{username}</span>
+                <span className="block text-[10px] text-[#8a9299]">{admin ? 'Administrator' : 'Reader'}</span>
               </span>
-              <MoreHorizontal className="h-4 w-4 text-[#92999f]" strokeWidth={1.8} />
+              {logout}
             </div>
           </div>
         </div>

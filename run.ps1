@@ -10,7 +10,7 @@ function Show-Help {
     Write-Host ""
     Write-Host "Options:"
     Write-Host "  setup, -i            First-timer setup: upgrades pip, installs Python/Node dependencies & copies .env"
-    Write-Host "  dev, -s (default)    Starts pgvector in Docker + launches Backend and Frontend locally"
+    Write-Host "  dev, -s (default)    Launches Backend and Frontend locally"
     Write-Host "  ingest, -g           Batch ingest all PDF files in data/documents/ into pgvector"
     Write-Host "  all, -a              Starts FastAPI backend and Next.js frontend locally"
     Write-Host "  backend, -b          Starts FastAPI backend only (Port 8000)"
@@ -65,22 +65,20 @@ switch ($Mode.ToLower()) {
         python -m pip install --upgrade pip
         
         Write-Host "Installing Backend Python dependencies..." -ForegroundColor Cyan
-        pip install -r requirements.txt
+        python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.34
+        python -m pip install ".[dev]"
         Set-Location ..
 
         Write-Host "Installing Frontend Node.js dependencies..." -ForegroundColor Cyan
         Set-Location frontend
-        npm install
+        npm ci
         Set-Location ..
 
-        Write-Host "Starting PostgreSQL pgvector container in Docker..." -ForegroundColor Green
-        docker-compose up -d postgres
+        Write-Host "Create the first admin from backend with the virtual environment active. See docs/deployment.md."
         Write-Host "✅ Setup complete! Run '.\run.ps1 dev' to start development." -ForegroundColor Green
     }
     { $_ -in "dev", "hybrid", "-s" } {
-        Write-Host "🐘 Starting PostgreSQL pgvector in Docker..." -ForegroundColor Green
         if (-not (Test-Path ".env")) { Copy-Item .env.example .env }
-        docker-compose up -d postgres
 
         Write-Host "⚡ Starting Local Backend & Frontend..." -ForegroundColor Green
         Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd backend; .\.venv\Scripts\activate; uvicorn main:app --reload --port 8000"
@@ -114,7 +112,7 @@ switch ($Mode.ToLower()) {
     { $_ -in "docker", "-d" } {
         Write-Host "🐳 Starting DocMind in Docker..." -ForegroundColor Green
         if (-not (Test-Path ".env")) { Copy-Item .env.example .env }
-        docker-compose up --build
+        docker compose up --build
     }
     { $_ -in "test", "-t" } {
         Write-Host "🧪 Running Backend Pytest Suite..." -ForegroundColor Green

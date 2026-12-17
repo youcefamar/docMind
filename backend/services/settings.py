@@ -26,6 +26,8 @@ def _int_env(name: str, default: int) -> int:
 
 @dataclass(frozen=True)
 class RuntimeSettings:
+    models_dir: Path
+    allowed_origins: tuple[str, ...]
     data_dir: Path
     source_dir: Path
     sync_on_startup: bool
@@ -67,6 +69,8 @@ class RuntimeSettings:
         ) or default_prompts
         default_data_dir = Path(__file__).resolve().parents[2] / "data"
         return cls(
+            models_dir=Path(os.getenv("DOCMIND_MODELS_DIR") or Path(__file__).resolve().parents[1] / "models"),
+            allowed_origins=tuple(origin for origin in _csv(os.getenv("DOCMIND_ALLOWED_ORIGINS", ""), ()) if origin != "*"),
             data_dir=Path(os.getenv("DOCMIND_DATA_DIR", str(default_data_dir))),
             source_dir=Path(
                 os.getenv("DOCMIND_SOURCE_DIR", str(default_data_dir / "knowledge"))

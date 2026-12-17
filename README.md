@@ -78,10 +78,9 @@ A [historical CPU profile](docs/cpu-profiling.md) on **19 chunks** recorded
 answer took 25.4 seconds** end to end. Generation dominated that sample.
 Larger collections and different hardware need separate measurements.
 
-**Deployment scope.** Use a trusted local workstation. The API lacks per-user
-document permissions. Chat history persists in browser storage until cleared.
-The current Compose configuration needs persistent backend storage before
-shared use.
+**Deployment scope.** [Local accounts and Docker](docs/deployment.md)
+cover setup, admin and reader access, persistent volumes and offline startup.
+Use a trusted workstation. Chat history is tab-local and cleared on sign-out.
 
 ## Verify the implementation
 

@@ -98,7 +98,10 @@ def test_delete_enqueues_rebuild_with_correct_document_id(tmp_path: Path, monkey
 
     from fastapi.testclient import TestClient
     from main import app
+    from models.contracts import Principal
+    from routes.session import current_user
 
+    monkeypatch.setitem(app.dependency_overrides, current_user, lambda: Principal(username="owner", admin=True))
     with TestClient(app) as client:
         response = client.delete(f"/api/doc/{doc_id}")
 

@@ -1,12 +1,16 @@
 import logging
 from typing import List
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from models.contracts import DocumentStatus
+from fastapi import APIRouter, Depends, HTTPException, Request
+from models.contracts import DocumentStatus, Principal
 from pydantic import BaseModel
+from routes.session import administrator, current_user
 from services.ingestion import IngestionError, IngestionResult
 from services.runtime import dense_index, indexing_queue, ingestion_service
 from services.settings import settings
+from services.uploads import upload_form
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
 
 router = APIRouter(prefix="/api", tags=["Documents"])
 logger = logging.getLogger("docmind.documents")
@@ -55,12 +59,25 @@ def _upload_response(result: IngestionResult) -> UploadResponse:
     )
 
 
-@router.post("/upload", response_model=List[UploadResponse])
-async def upload_documents(
-    files: List[UploadFile] = File(...),
-    category: str = Form(settings.default_category),
-):
-    """Validate, extract, and index uploaded documents locally when configured."""
+@router.post(
+    "/upload", response_model=List[UploadResponse], dependencies=[Depends(administrator)],
+    openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {
+        "schema": {"type": "object", "required": ["files"], "properties": {
+            "files": {"type": "array", "items": {"type": "string", "format": "binary"}},
+            "category": {"type": "string"},
+        }}
+    }}}},
+)
+async def upload_documents(request: Request):
+    async with upload_form(request, ingestion_service.max_file_size) as form:
+        files = form.getlist("files")
+        category = form.get("category", settings.default_category)
+        if category not in settings.categories or any(not isinstance(f, UploadFile) for f in files):
+            raise HTTPException(400, "Invalid category or file field.")
+        return await run_in_threadpool(_ingest_files, files, category)
+
+
+def _ingest_files(files: list[UploadFile], category: str):
     if not files:
         raise HTTPException(status_code=400, detail="No files provided.")
 
@@ -70,12 +87,14 @@ async def upload_documents(
             indexer_available = bool(dense_index and dense_index.model_ready)
             result = ingestion_service.ingest(
                 filename=file.filename or "",
-                content=await file.read(),
+                content=file.file,
                 category=category,
                 content_type=file.content_type,
                 indexer=None,
             )
-            if indexer_available and not result.duplicate and result.document.status is not DocumentStatus.FAILED:
+            if result.document.status == DocumentStatus.FAILED:
+                raise IngestionError("extraction_failed", "Unable to extract document content.")
+            if indexer_available and not result.duplicate:
                 indexing_queue.enqueue(result.document.id, force_rebuild=result.replaced)
                 refreshed = ingestion_service.metadata_store.get_document(result.document.id)
                 if refreshed:
@@ -90,13 +109,13 @@ async def upload_documents(
             logger.exception("[UPLOAD] request failed ❌ file=%s", file.filename or "<missing>")
             raise HTTPException(
                 status_code=500,
-                detail=f"Failed to process document '{file.filename}': {error}",
+                detail="Failed to process document.",
             ) from error
 
     return responses
 
 
-@router.post("/doc/{doc_id}/reindex", response_model=UploadResponse)
+@router.post("/doc/{doc_id}/reindex", response_model=UploadResponse, dependencies=[Depends(administrator)])
 async def reindex_document(doc_id: str):
     try:
         indexer_available = bool(dense_index and dense_index.model_ready)
@@ -118,7 +137,7 @@ async def reindex_document(doc_id: str):
 
 
 @router.get("/docs", response_model=List[DocumentSummary])
-async def get_documents():
+async def get_documents(user: Principal = Depends(current_user)):
     try:
         documents = ingestion_service.metadata_store.list_documents()
         return [
@@ -130,16 +149,16 @@ async def get_documents():
                 total_pages=document.total_pages,
                 created_at=document.created_at.isoformat(),
                 status=document.status.value,
-                error_detail=document.error_detail,
+                error_detail=document.error_detail if user.admin else None,
             )
-            for document in documents
+            for document in documents if user.permits(document.category)
         ]
     except Exception as error:
         logger.exception("[CATALOG] listing failed ❌")
         raise HTTPException(status_code=500, detail=f"Error listing documents: {error}") from error
 
 
-@router.delete("/doc/{doc_id}")
+@router.delete("/doc/{doc_id}", dependencies=[Depends(administrator)])
 async def delete_document(doc_id: str):
     try:
         document = ingestion_service.metadata_store.get_document(doc_id)

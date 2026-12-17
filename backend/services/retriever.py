@@ -5,16 +5,12 @@ import psycopg2
 from pgvector.psycopg2 import register_vector
 from psycopg2.extras import RealDictCursor
 
-# PostgreSQL Connection details from environment variables
-PG_HOST = os.getenv("POSTGRES_HOST", "localhost")
-PG_PORT = int(os.getenv("POSTGRES_PORT", "5432"))
-PG_USER = os.getenv("POSTGRES_USER", "docmind")
-PG_PASSWORD = os.getenv("POSTGRES_PASSWORD", "docmind_secret")
-PG_DB = os.getenv("POSTGRES_DB", "docmind_db")
-PG_URL = os.getenv("DATABASE_URL", f"postgresql://{PG_USER}:{PG_PASSWORD}@{PG_HOST}:{PG_PORT}/{PG_DB}")
+PG_URL = os.getenv("DATABASE_URL", "")
 
 class VectorStoreService:
     def __init__(self, connection_url: str = PG_URL, initialize: Optional[bool] = None):
+        if not connection_url:
+            raise ValueError("The legacy adapter requires DATABASE_URL.")
         self.connection_url = connection_url
         if initialize is None:
             initialize = os.getenv("DOCMIND_INIT_LEGACY_DB", "false").lower() == "true"

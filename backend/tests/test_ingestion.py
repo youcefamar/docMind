@@ -42,6 +42,16 @@ def test_ingest_logs_extraction_and_embedding_stages(tmp_path: Path, caplog):
     assert any("[UPLOAD] embedding/indexing complete" in message for message in messages)
 
 
+def test_replacement_preserves_access_grants(tmp_path: Path):
+    service = make_service(tmp_path)
+    service.ingest("policy.md", b"Original", category="HR")
+    with pytest.raises(IngestionError, match="category"):
+        service.ingest("policy.md", b"Other", category="General", replace=True)
+    assert service.metadata_store.find_by_filename("policy.md").category == "HR"
+    result = service.ingest("policy.md", b"Updated", replace=True)
+    assert result.document.category == "HR"
+
+
 def test_same_content_is_idempotent(tmp_path: Path):
     service = make_service(tmp_path)
     content = b"The support team is available during business hours."

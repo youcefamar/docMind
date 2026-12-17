@@ -7,10 +7,10 @@ import math
 import os
 import re
 from pathlib import Path
-from typing import Optional
 
 from models.contracts import ChunkRecord
 from services.metadata_store import MetadataStore
+from services.scope import CategoryScope, matches_scope
 
 
 class BM25IndexError(RuntimeError):
@@ -113,7 +113,7 @@ class BM25IndexService:
     def search_ids(
         self,
         question: str,
-        category: Optional[str] = None,
+        category: CategoryScope = None,
         top_k: int = 30,
     ) -> list[tuple[str, float]]:
         if not self.ready or top_k <= 0:
@@ -150,7 +150,7 @@ class BM25IndexService:
             document = self.metadata_store.get_document(chunk.document_id)
             if not document:
                 continue
-            if category and category.casefold() != "all" and document.category.casefold() != category.casefold():
+            if not matches_scope(document.category, category):
                 continue
             results.append((chunk.id, float(score)))
             if len(results) == top_k:

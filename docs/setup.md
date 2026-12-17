@@ -55,15 +55,16 @@ the API and use the model registry in the next step.
 ## 3. Start the API and check readiness
 
 ```sh
+python -m scripts.account owner --admin
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-If you need the GGUF, open [Swagger](http://127.0.0.1:8000/docs). Call
+Create the owner once. Repeating the command resets the password and revokes existing sessions. For API access see [authentication](api.md). If you need the GGUF, open [Swagger](http://127.0.0.1:8000/docs). Call
 `POST /api/models/download` with `{"model_id":"qwen3-4b-q4"}`. Poll
 `GET /api/models/qwen3-4b-q4` and submit the same body to
 `POST /api/models/select` once the download completes.
 
-Inspect [runtime status](http://127.0.0.1:8000/api/runtime/status).
+Inspect `GET /api/runtime/status` in Swagger after authorizing.
 
 | Field | Expected behavior |
 | --- | --- |
@@ -97,10 +98,6 @@ Open the [workspace](http://localhost:3000) or [chat](http://localhost:3000/chat
 Use `npm ls --depth=0` to check installed versions and `npm run build` to
 verify a production build.
 
-## Scope
+## Deployment
 
-This guide covers a local workstation. Keep the API on loopback with sample
-documents. The current Compose configuration still includes legacy PostgreSQL
-and lacks persistent mounts for the local backend data and models. Review
-access controls and persistence before using a shared deployment. See the
-[architecture](architecture.md) and [CPU measurements](cpu-profiling.md).
+See [local accounts and Docker](deployment.md).

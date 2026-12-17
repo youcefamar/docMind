@@ -12,6 +12,7 @@ from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
+from services.settings import settings
 
 try:
     from huggingface_hub import hf_hub_download
@@ -23,7 +24,7 @@ except ImportError:  # pragma: no cover - dependency is optional at import time
 
 
 router = APIRouter(prefix="/api/models", tags=["Models"])
-MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
+MODELS_DIR = settings.models_dir
 DOWNLOADS_DIR = MODELS_DIR / ".downloads"
 CONFIG_PATH = MODELS_DIR / "models_config.json"
 download_progress: dict[str, dict[str, Any]] = {}
@@ -39,15 +40,15 @@ class SelectModelRequest(BaseModel):
 
 
 def _load_config() -> dict[str, Any]:
-    if not CONFIG_PATH.exists():
-        raise HTTPException(status_code=500, detail="models_config.json configuration file missing.")
+    source = CONFIG_PATH if CONFIG_PATH.is_file() else Path(__file__).resolve().parents[1] / "models" / "models_config.json"
     try:
-        return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        return json.loads(source.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise HTTPException(status_code=500, detail="Invalid models_config.json.") from error
 
 
 def _save_config(config_data: dict[str, Any]) -> None:
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
     temporary_path = CONFIG_PATH.with_suffix(".json.tmp")
     temporary_path.write_text(json.dumps(config_data, indent=2), encoding="utf-8")
     temporary_path.replace(CONFIG_PATH)

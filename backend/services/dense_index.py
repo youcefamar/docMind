@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 import numpy as np
+from services.scope import CategoryScope, matches_scope
 
 try:
     import faiss
@@ -270,7 +271,7 @@ class DenseIndexService:
     def search(
         self,
         question: str,
-        category: Optional[str] = None,
+        category: CategoryScope = None,
         top_k: int = 5,
     ) -> list[RetrievalResult]:
         if not self.ready or top_k <= 0:
@@ -282,7 +283,7 @@ class DenseIndexService:
     def search_vector(
         self,
         query_vector: list[float],
-        category: Optional[str] = None,
+        category: CategoryScope = None,
         top_k: int = 5,
     ) -> list[RetrievalResult]:
         """Search with a precomputed normalized query vector for profiling."""
@@ -293,7 +294,7 @@ class DenseIndexService:
         with self._lock:
             if self.index is None or not self.chunk_ids:
                 return []
-            fetch_k = min(max(top_k * 5, top_k), self.index.ntotal)
+            fetch_k = self.index.ntotal if isinstance(category, frozenset) else min(top_k * 5, self.index.ntotal)
             scores, ids = self.index.search(query, fetch_k)
             chunk_ids = list(self.chunk_ids)
         results: list[RetrievalResult] = []
@@ -306,7 +307,7 @@ class DenseIndexService:
             document = self.metadata_store.get_document(chunk.document_id)
             if not document:
                 continue
-            if category and category.lower() != "all" and document.category.lower() != category.lower():
+            if not matches_scope(document.category, category):
                 continue
             results.append(
                 RetrievalResult(

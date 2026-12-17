@@ -5,7 +5,7 @@
 #
 # Usage:
 #   ./run.sh setup        First-time setup (backend, web, and mobile dependencies)
-#   ./run.sh dev          PostgreSQL in Docker + backend/frontend locally
+#   ./run.sh dev          backend/frontend locally
 #   ./run.sh ingest       Ingest PDFs into pgvector
 #   ./run.sh all          Backend + frontend locally
 #   ./run.sh backend      FastAPI backend only
@@ -127,7 +127,7 @@ show_help() {
     echo ""
     echo "Options:"
     echo "  setup, -i            First-time setup (backend, web, and mobile dependencies)"
-    echo "  dev, -s              PostgreSQL Docker + local backend/frontend"
+    echo "  dev, -s              local backend/frontend"
     echo "  ingest, -g           Ingest PDFs from data/documents/"
     echo "  all, -a              Local backend + frontend"
     echo "  backend, -b          FastAPI backend only (port 8000)"
@@ -186,7 +186,8 @@ run_setup() {
     python -m pip install --upgrade pip
 
     echo -e "${CYAN}Installing backend requirements...${NC}"
-    pip install -e ".[dev]"
+    python -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.34
+    python -m pip install -e ".[dev]"
 
     # --------------------------------------------------------------------------
     # Frontend
@@ -200,7 +201,7 @@ run_setup() {
     fi
 
     echo -e "${CYAN}Installing frontend dependencies...${NC}"
-    npm install
+    npm ci
 
     # --------------------------------------------------------------------------
     # Mobile app
@@ -214,37 +215,10 @@ run_setup() {
     cd "$ROOT_DIR"
 
     # --------------------------------------------------------------------------
-    # Model
-    # --------------------------------------------------------------------------
-
-    echo ""
-    echo -e "${YELLOW}Download local Llama 3.1 8B GGUF model (~4.9 GB)? [y/N]${NC}"
-    read -r response
-
-    if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; then
-        echo -e "${GREEN}Downloading local GGUF model...${NC}"
-
-        "$PYTHON" backend/models/download_model.py
-    else
-        echo -e "${YELLOW}Skipping GGUF model download.${NC}"
-        echo "You can download it later using:"
-        echo "  POST /api/models/download"
-        echo "or:"
-        echo "  python backend/models/download_model.py"
-    fi
-
-    # --------------------------------------------------------------------------
-    # PostgreSQL
-    # --------------------------------------------------------------------------
-
-    check_docker
-
-    echo -e "${GREEN}🐘 Starting PostgreSQL + pgvector...${NC}"
-    docker_compose up -d postgres
-
     echo ""
     echo -e "${GREEN}✅ Setup complete.${NC}"
     echo ""
+    echo "Create the first admin from backend with the virtual environment active. See docs/deployment.md."
     echo "Start development with:"
     echo "  ./run.sh dev"
 }
@@ -267,28 +241,6 @@ run_ingest() {
     cd "$ROOT_DIR"
 
     "$PYTHON" backend/scripts/ingest_documents.py
-}
-
-# ------------------------------------------------------------------------------
-# PostgreSQL
-# ------------------------------------------------------------------------------
-
-start_postgres_docker() {
-    echo -e "${GREEN}🐘 Starting PostgreSQL + pgvector container...${NC}"
-
-    check_docker
-
-    if [ ! -f ".env" ]; then
-        if [ -f ".env.example" ]; then
-            echo -e "${CYAN}Creating .env from .env.example...${NC}"
-            cp .env.example .env
-        else
-            echo -e "${RED}❌ .env and .env.example are missing.${NC}"
-            exit 1
-        fi
-    fi
-
-    docker_compose up -d postgres
 }
 
 # ------------------------------------------------------------------------------
@@ -382,12 +334,12 @@ wait_for_backend() {
 start_dev_hybrid() {
     echo -e "${GREEN}⚡ Starting Hybrid Development Mode${NC}"
     echo ""
-    echo "PostgreSQL → Docker"
+
     echo "Backend    → Local"
     echo "Frontend   → Local"
     echo ""
 
-    start_postgres_docker
+
 
     cleanup() {
         echo ""

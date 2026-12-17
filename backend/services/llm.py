@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from models.contracts import Citation
+from services.settings import settings
 
 try:
     from llama_cpp import Llama
@@ -175,9 +176,10 @@ class LLMService:
             if env_path and Path(env_path).is_file():
                 return env_path
 
-        registry_path = Path(__file__).resolve().parents[1] / "models" / "models_config.json"
+        registry_path = settings.models_dir / "models_config.json"
         try:
-            config = json.loads(registry_path.read_text(encoding="utf-8"))
+            source = registry_path if registry_path.is_file() else Path(__file__).resolve().parents[1] / "models" / "models_config.json"
+            config = json.loads(source.read_text(encoding="utf-8"))
             active_id = config.get("active_model_id")
             active_model = next(
                 (item for item in config.get("models", []) if item.get("id") == active_id),

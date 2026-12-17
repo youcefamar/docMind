@@ -1,32 +1,37 @@
 'use client';
 
 import React, { useState } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+
 import { BrainCircuit, Lock, User, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('admin@docmind.internal');
-  const [password, setPassword] = useState('docmind2026');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const router = useRouter();
+
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
 
-    const res = await signIn('credentials', {
-      username,
-      password,
-      redirect: false,
-    });
-
-    if (res?.ok) {
-      router.push('/');
-    } else {
-      setError('Invalid credentials. (Demo login: admin@docmind.internal / docmind2026)');
+    try {
+      const response = await fetch('/api/backend/session', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      if (response.ok) {
+        window.localStorage.removeItem('docmind.chat-session.v1');
+        window.sessionStorage.removeItem('docmind.chat-session.v1');
+        window.localStorage.setItem('docmind.session-change', crypto.randomUUID());
+        window.location.replace('/');
+        return;
+      }
+      setError(response.status === 401 ? 'Invalid username or password.' : 'Sign-in unavailable. Check the local API.');
+    } catch {
+      setError('Could not reach the local server.');
+    } finally {
       setIsLoading(false);
     }
   };
@@ -51,7 +56,7 @@ export default function LoginPage() {
               htmlFor="username"
               className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
             >
-              Email / Username
+              Username
             </label>
             <div className="relative">
               <User className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -105,7 +110,7 @@ export default function LoginPage() {
         <div className="border-t border-[#eeeeeb] pt-4 text-center">
           <p className="flex items-center justify-center gap-1 text-[11px] text-slate-400">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-            Protected by NextAuth.js enterprise data encryption
+            Use the local account issued by your administrator.
           </p>
         </div>
 

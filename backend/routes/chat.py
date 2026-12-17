@@ -3,11 +3,13 @@ import os
 import time
 from typing import Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException
-from models.contracts import RetrievalProfile
+from fastapi import APIRouter, Depends, HTTPException
+from models.contracts import Principal, RetrievalProfile
 from pydantic import BaseModel, Field
+from routes.session import current_user
 from services.llm import citation_is_supported, validate_citations
 from services.runtime import dense_index, llm_service, quality_retriever
+from services.scope import CategoryScope
 from services.settings import settings
 
 router = APIRouter(prefix="/api", tags=["Chat"])
@@ -51,7 +53,7 @@ class AskResponse(BaseModel):
     retrieval_profile: RetrievalProfile
 
 
-def _dense_sources(question: str, category: Optional[str], top_k: int) -> list[dict]:
+def _dense_sources(question: str, category: CategoryScope, top_k: int) -> list[dict]:
     if not dense_index or not dense_index.model_ready:
         return []
     results = dense_index.search(question, category=category, top_k=top_k)
@@ -80,7 +82,15 @@ def _dense_sources(question: str, category: Optional[str], top_k: int) -> list[d
 
 
 @router.post("/ask", response_model=AskResponse)
-async def ask_question(request: AskRequest):
+async def ask_question(request: AskRequest, user: Principal = Depends(current_user)):
+    scope: CategoryScope = request.category
+    if not user.admin:
+        if not scope or scope.casefold() == "all":
+            scope = user.categories
+        elif not user.permits(scope):
+            raise HTTPException(403, "Category unavailable.")
+        else:
+            scope = frozenset([scope])
     started_at = time.perf_counter()
     log_question = os.getenv("DOCMIND_LOG_QUERIES", "false").lower() == "true"
     question_marker = request.question if log_question else "<hidden>"
@@ -105,7 +115,7 @@ async def ask_question(request: AskRequest):
         if request.retrieval_profile is RetrievalProfile.QUALITY:
             quality_results = quality_retriever.search(
                 request.question,
-                category=request.category,
+                category=scope,
                 final_k=settings.quality_final_k,
                 candidate_k=settings.quality_candidate_k,
             )
@@ -136,9 +146,11 @@ async def ask_question(request: AskRequest):
         else:
             sources = _dense_sources(
                 request.question,
-                request.category,
+                scope,
                 top_k=settings.fast_top_k,
             )
+        if not user.admin:
+            sources = [source for source in sources if user.permits(source["category"])]
         retrieval_ms = (time.perf_counter() - retrieval_started_at) * 1000
         logger.info(
             "[ASK] retrieval profile=%s sources=%d elapsed_ms=%.1f dense_ready=%s",
@@ -202,4 +214,4 @@ async def ask_question(request: AskRequest):
         )
     except Exception as error:
         logger.exception("[ASK] failed after %.1f ms: %s", (time.perf_counter() - started_at) * 1000, error)
-        raise HTTPException(status_code=500, detail=f"Error processing question: {error}") from error
+        raise HTTPException(status_code=500, detail="Could not process the question.") from error

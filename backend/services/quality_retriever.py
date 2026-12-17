@@ -9,6 +9,7 @@ from models.contracts import RetrievalProfile, RetrievalResult
 from services.bm25_index import BM25IndexService
 from services.dense_index import DenseIndexService
 from services.reranker import LocalReranker
+from services.scope import CategoryScope, matches_scope
 
 
 def reciprocal_rank_fusion(
@@ -46,7 +47,7 @@ class QualityRetriever:
     def search(
         self,
         question: str,
-        category: Optional[str] = None,
+        category: CategoryScope = None,
         final_k: int = 5,
         candidate_k: int = 30,
     ) -> list[RetrievalResult]:
@@ -64,7 +65,7 @@ class QualityRetriever:
             if not chunk:
                 continue
             document = self.dense_index.metadata_store.get_document(chunk.document_id)
-            if not document:
+            if not document or not matches_scope(document.category, category):
                 continue
             candidates.append((chunk_id, fusion_score, (chunk, document)))
 

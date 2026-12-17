@@ -1,6 +1,15 @@
 # Local API reference
 
-Start with the [setup guide](setup.md). Paths below are relative to `http://127.0.0.1:8000`. The running API exposes [interactive documentation](http://127.0.0.1:8000/docs). Use a trusted local machine. The API does not enforce per-user access controls.
+Start with the [setup guide](setup.md). Paths below are relative to `http://127.0.0.1:8000`. The running API exposes [interactive documentation](http://127.0.0.1:8000/docs). Use a trusted local machine. Create a [local account](deployment.md). Send a JSON object with username and password to
+`POST /api/session`. Pass the returned access_token as `Authorization: Bearer <token>`
+on subsequent requests. Swagger accepts the token via Authorize. Inspect the account
+with `GET /api/session` and revoke it with `DELETE /api/session`. Only health and
+API documentation are public alongside login and the service root. Readers may
+query, list authorized documents and read filtered configuration and runtime status.
+All document writes, model operations and folder sync require an administrator.
+Uploads accept at most 16 files per request and a combined file budget of
+`DOCMIND_MAX_FILE_SIZE_MB` plus 64 KiB of multipart overhead. Split larger batches.
+A failed file does not roll back earlier files in the same batch.
 
 ## 1. Ask Question
 `POST /api/ask`
@@ -44,6 +53,11 @@ is returned to the API or rendered in the frontend.
 - `files`: File list (`.pdf`, `.docx`, `.pptx`, `.xlsx`, `.xls`, `.txt`, `.md`)
 - `category`: A category returned by `GET /api/config/`
 
+An admin can submit up to 16 files per request. The combined file data must fit
+within `DOCMIND_MAX_FILE_SIZE_MB` (default 50 MiB). Oversized requests return
+413. Multipart framing has a separate 64 KiB allowance. Valid files are processed
+individually, so an extraction error can leave earlier files in the catalog.
+
 The response includes `status`. When the local embedding model is ready, upload
 returns after extraction with `processing` while a background worker embeds and
 updates FAISS/BM25; the Knowledge Base status changes to `indexed` when complete.
@@ -55,7 +69,7 @@ Check each document in the catalog for failures before querying it.
 `GET /api/docs`
 
 Document statuses may be `processing` while the local background index worker
-embeds a new upload. `GET /api/runtime/status` includes `indexing_queue` with
+embeds a new upload. `GET /api/runtime/status` includes `indexing_queue` for admins with
 the active document, pending count, and last worker error.
 
 ## 4. Delete Document
@@ -130,7 +144,7 @@ create the clean index from the retained documents.
 ## Browser session and proxy
 
 The Chat screen saves the current conversation, selected category, and retrieval
-profile in versioned browser local storage on that same machine. Moving between
+profile in versioned browser session storage on that same machine. Moving between
 Chat and Knowledge Base—or refreshing the page—restores the conversation
 without sending it anywhere. **Clear Chat** removes the previous stored
 conversation. Before a question is sent, the frontend limits saved history to

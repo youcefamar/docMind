@@ -1,64 +1,38 @@
-
 services:
-  postgres:
-    image: pgvector/pgvector:pg16
-    container_name: docmind-postgres
+  backend:
+    build: ./backend
     restart: unless-stopped
     environment:
-      POSTGRES_USER: docmind
-      POSTGRES_PASSWORD: docmind_secret
-      POSTGRES_DB: docmind_db
-    ports:
-      - "5432:5432"
+      DOCMIND_DATA_DIR: /storage
+      DOCMIND_SOURCE_DIR: /storage/knowledge
+      DOCMIND_MODELS_DIR: /weights
+      DOCMIND_EMBEDDING_MODEL_PATH: /weights/Qwen3-Embedding-0.6B
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
     volumes:
-      - pgvector_data:/var/lib/postgresql/data
+      - catalog:/storage
+      - models:/weights
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U docmind -d docmind_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: docmind-backend
-    restart: always
-    ports:
-      - "8000:8000"
-    environment:
-      - POSTGRES_HOST=postgres
-      - POSTGRES_PORT=5432
-      - POSTGRES_USER=docmind
-      - POSTGRES_PASSWORD=docmind_secret
-      - POSTGRES_DB=docmind_db
-      - DOCMIND_LLM_MODEL_PATH=/app/models/qwen3-4b-q4_k_m.gguf
-      - DOCMIND_EMBEDDING_MODEL_PATH=/app/models/Qwen3-Embedding-0.6B
-      - DOCMIND_DATA_DIR=/app/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 120s
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: docmind-frontend
-    restart: always
+    build: ./frontend
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${DOCMIND_PORT:-3000}:3000"
     environment:
-      - NEXTAUTH_URL=http://localhost:3000
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-docmind-secret-key-2026}
-      - BACKEND_URL=http://backend:8000
+      BACKEND_URL: http://backend:8000
     depends_on:
       backend:
         condition: service_healthy
-
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 volumes:
-  pgvector_data:
+  catalog:
+  models:

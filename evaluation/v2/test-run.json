@@ -1,0 +1,494 @@
+{
+  "experiment": "search-v2",
+  "split": "test",
+  "dataset": "a1815ff580b60d9aeca14e4b91c73f9b1a9b15031defc185f080f3448b8bdc2a",
+  "model": "3aab3b574747e96dad431941859dd3212f4f9ce91d83075af674098048768dd0",
+  "gguf": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "versions": {
+    "torch": "2.13.0",
+    "transformers": "5.14.1",
+    "sentence-transformers": "5.6.1",
+    "faiss-cpu": "1.14.3",
+    "llama-cpp-python": "0.3.34",
+    "python-docx": "1.2.0",
+    "python-pptx": "1.0.2",
+    "openpyxl": "3.1.5"
+  },
+  "rows": [
+    {
+      "id": "T01",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t01.txt",
+          "t09.txt",
+          "t02.docx",
+          "t03.pptx",
+          "t10.docx"
+        ],
+        "dense": [
+          "t02.docx",
+          "t01.txt",
+          "t16.xlsx",
+          "t09.txt",
+          "t10.docx"
+        ],
+        "hybrid": [
+          "t01.txt",
+          "t02.docx",
+          "t09.txt",
+          "t03.pptx",
+          "t10.docx"
+        ]
+      },
+      "answer": "The CX-410 conveyor inspection is scheduled for April 14, 2027 [S1].",
+      "citations": {
+        "S1": "t01.txt"
+      }
+    },
+    {
+      "id": "T02",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t02.docx",
+          "t01.txt",
+          "t07.pptx",
+          "t12.xlsx",
+          "t15.pptx"
+        ],
+        "dense": [
+          "t02.docx",
+          "t01.txt",
+          "t15.pptx",
+          "t11.pptx",
+          "t06.docx"
+        ],
+        "hybrid": [
+          "t02.docx",
+          "t01.txt",
+          "t15.pptx",
+          "t07.pptx",
+          "t12.xlsx"
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t14.docx"
+        ],
+        "dense": [
+          "t03.pptx",
+          "t14.docx",
+          "t04.xlsx",
+          "t07.pptx",
+          "t10.docx"
+        ],
+        "hybrid": [
+          "t14.docx",
+          "t03.pptx",
+          "t04.xlsx",
+          "t07.pptx",
+          "t10.docx"
+        ]
+      },
+      "answer": "إيصالات الشراء الخاصة بفرع وهران تُحفظ في Binder الأزرق على الرف H6 [S2].",
+      "citations": {
+        "S2": "t03.pptx"
+      }
+    },
+    {
+      "id": "T04",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t04.xlsx",
+          "t03.pptx"
+        ],
+        "dense": [
+          "t04.xlsx",
+          "t03.pptx",
+          "t09.txt",
+          "t10.docx",
+          "t08.xlsx"
+        ],
+        "hybrid": [
+          "t04.xlsx",
+          "t03.pptx",
+          "t09.txt",
+          "t10.docx",
+          "t08.xlsx"
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t06.docx",
+          "t05.txt"
+        ],
+        "dense": [
+          "t05.txt",
+          "t06.docx",
+          "t15.pptx",
+          "t02.docx",
+          "t10.docx"
+        ],
+        "hybrid": [
+          "t05.txt",
+          "t06.docx",
+          "t15.pptx",
+          "t02.docx",
+          "t10.docx"
+        ]
+      },
+      "answer": "يُغلق مستودع قسنطينية يوم الخميس عند الساعة الثالثة بعد الظهر [S1].",
+      "citations": {
+        "S1": "t05.txt"
+      }
+    },
+    {
+      "id": "T06",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t15.pptx",
+          "t01.txt",
+          "t07.pptx",
+          "t12.xlsx",
+          "t02.docx"
+        ],
+        "dense": [
+          "t06.docx",
+          "t05.txt",
+          "t15.pptx",
+          "t02.docx",
+          "t01.txt"
+        ],
+        "hybrid": [
+          "t15.pptx",
+          "t01.txt",
+          "t02.docx",
+          "t07.pptx",
+          "t12.xlsx"
+        ]
+      }
+    },
+    {
+      "id": "T07",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t03.pptx"
+        ],
+        "dense": [
+          "t07.pptx",
+          "t09.txt",
+          "t14.docx",
+          "t13.txt",
+          "t03.pptx"
+        ],
+        "hybrid": [
+          "t03.pptx",
+          "t07.pptx",
+          "t09.txt",
+          "t14.docx",
+          "t13.txt"
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t11.pptx",
+          "t08.xlsx"
+        ],
+        "dense": [
+          "t08.xlsx",
+          "t02.docx",
+          "t04.xlsx",
+          "t01.txt",
+          "t03.pptx"
+        ],
+        "hybrid": [
+          "t08.xlsx",
+          "t11.pptx",
+          "t02.docx",
+          "t04.xlsx",
+          "t01.txt"
+        ]
+      }
+    },
+    {
+      "id": "T09",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t07.pptx",
+          "t12.xlsx",
+          "t15.pptx"
+        ],
+        "dense": [
+          "t09.txt",
+          "t15.pptx",
+          "t10.docx",
+          "t13.txt",
+          "t11.pptx"
+        ],
+        "hybrid": [
+          "t15.pptx",
+          "t07.pptx",
+          "t12.xlsx",
+          "t09.txt",
+          "t10.docx"
+        ]
+      },
+      "answer": "Un visiteur doit rendre son badge temporaire à la reception desk avant de partir [S4].",
+      "citations": {
+        "S4": "t09.txt"
+      }
+    },
+    {
+      "id": "T10",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t09.txt",
+          "t10.docx",
+          "t13.txt"
+        ],
+        "dense": [
+          "t10.docx",
+          "t09.txt",
+          "t07.pptx",
+          "t03.pptx",
+          "t15.pptx"
+        ],
+        "hybrid": [
+          "t10.docx",
+          "t09.txt",
+          "t13.txt",
+          "t07.pptx",
+          "t03.pptx"
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t11.pptx"
+        ],
+        "dense": [
+          "t11.pptx",
+          "t15.pptx",
+          "t13.txt",
+          "t09.txt",
+          "t14.docx"
+        ],
+        "hybrid": [
+          "t11.pptx",
+          "t15.pptx",
+          "t13.txt",
+          "t09.txt",
+          "t14.docx"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t12.xlsx",
+          "t02.docx",
+          "t15.pptx",
+          "t01.txt",
+          "t16.xlsx"
+        ],
+        "dense": [
+          "t12.xlsx",
+          "t16.xlsx",
+          "t04.xlsx",
+          "t08.xlsx",
+          "t03.pptx"
+        ],
+        "hybrid": [
+          "t12.xlsx",
+          "t16.xlsx",
+          "t02.docx",
+          "t15.pptx",
+          "t01.txt"
+        ]
+      }
+    },
+    {
+      "id": "T13",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t01.txt",
+          "t02.docx",
+          "t15.pptx"
+        ],
+        "dense": [
+          "t02.docx",
+          "t01.txt",
+          "t15.pptx",
+          "t09.txt",
+          "t11.pptx"
+        ],
+        "hybrid": [
+          "t02.docx",
+          "t01.txt",
+          "t15.pptx",
+          "t09.txt",
+          "t11.pptx"
+        ]
+      },
+      "answer": "Le convoyeur CX-401 sera contrôlé le 17 mai 2027 [S1], et le convoyeur CX-410 sera contrôlé le 14 avril 2027 [S2].",
+      "citations": {
+        "S1": "t02.docx",
+        "S2": "t01.txt"
+      }
+    },
+    {
+      "id": "T14",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t03.pptx",
+          "t04.xlsx",
+          "t09.txt",
+          "t10.docx",
+          "t13.txt"
+        ],
+        "dense": [
+          "t03.pptx",
+          "t04.xlsx",
+          "t09.txt",
+          "t08.xlsx",
+          "t16.xlsx"
+        ],
+        "hybrid": [
+          "t03.pptx",
+          "t04.xlsx",
+          "t09.txt",
+          "t10.docx",
+          "t13.txt"
+        ]
+      }
+    },
+    {
+      "id": "T15",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t06.docx",
+          "t05.txt",
+          "t14.docx"
+        ],
+        "dense": [
+          "t06.docx",
+          "t05.txt",
+          "t14.docx",
+          "t15.pptx",
+          "t10.docx"
+        ],
+        "hybrid": [
+          "t06.docx",
+          "t05.txt",
+          "t14.docx",
+          "t15.pptx",
+          "t10.docx"
+        ]
+      }
+    },
+    {
+      "id": "T16",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t09.txt",
+          "t03.pptx",
+          "t13.txt",
+          "t10.docx"
+        ],
+        "dense": [
+          "t09.txt",
+          "t13.txt",
+          "t10.docx",
+          "t07.pptx",
+          "t16.xlsx"
+        ],
+        "hybrid": [
+          "t09.txt",
+          "t13.txt",
+          "t10.docx",
+          "t03.pptx",
+          "t07.pptx"
+        ]
+      },
+      "answer": "I don't know based on the provided documents.",
+      "citations": {}
+    },
+    {
+      "id": "T17",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t12.xlsx",
+          "t02.docx",
+          "t01.txt",
+          "t15.pptx",
+          "t16.xlsx"
+        ],
+        "dense": [
+          "t12.xlsx",
+          "t16.xlsx",
+          "t02.docx",
+          "t04.xlsx",
+          "t15.pptx"
+        ],
+        "hybrid": [
+          "t12.xlsx",
+          "t02.docx",
+          "t16.xlsx",
+          "t01.txt",
+          "t15.pptx"
+        ]
+      }
+    },
+    {
+      "id": "T18",
+      "ranks": {
+        "keyword": [],
+        "bm25": [
+          "t11.pptx"
+        ],
+        "dense": [
+          "t11.pptx",
+          "t13.txt",
+          "t14.docx",
+          "t09.txt",
+          "t02.docx"
+        ],
+        "hybrid": [
+          "t11.pptx",
+          "t13.txt",
+          "t14.docx",
+          "t09.txt",
+          "t02.docx"
+        ]
+      }
+    }
+  ]
+}

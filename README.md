@@ -8,7 +8,11 @@ setup, documents and queries stay on the machine. No cloud inference key is requ
 
 **Python · FastAPI · FAISS · BM25 · SQLite · Qwen3 · Next.js · TypeScript**
 
-[Try the demo](#try-the-demo) · [Research results](#what-the-evaluation-showed) · [Architecture](docs/architecture.md) · [Setup](docs/setup.md) · [API](docs/api.md)
+[Try the demo](#try-the-demo) · [Evaluation](#what-the-evaluation-showed) · [Architecture](docs/architecture.md) · [Setup](docs/setup.md) · [API](docs/api.md)
+
+**Retrieval result.** On a [small multilingual test](docs/evaluation.md), dense
+search ranked the correct source first for 11 of 12 answerable questions.
+Hybrid search fixed a product-code mix-up but missed a cross-language match.
 
 ![DocMind answering a leave question with the source passage from page 2 of the sample handbook](docs/assets/answer.png)
 
@@ -52,24 +56,32 @@ The sample contains no such policy. The expected response is
 
 ## What the evaluation showed
 
-**Does a valid citation support the answer?** The [v1 research study](notebooks/research-v1.md)
-measured these separately. A citation can point to a real passage even when
-that passage only partly supports the claim.
+**When does keyword matching help semantic search?** I compared four retrieval
+methods on the same English, French and Arabic questions. The synthetic test
+contained 12 answerable questions, three ambiguous questions and three whose
+answers were absent from the documents.
 
-| Historical evaluation | Result | Interpretation |
-| --- | ---: | --- |
-| CompleteEvidence@5 | 12/12 | All required evidence appeared in the first five results. |
-| Citation validity | 1.0000 | Generated labels referred to retrieved passages. |
-| Citation support | 0.7428 | Automated semantic score. Human factuality judgments could differ. |
-| Correct refusals | 4/4 | Two replies used the wrong language for French questions. |
+![Correct source at rank one and in the top five for four retrieval methods](docs/assets/retrieval-v2.svg)
 
-The study used **44 documents**, mainly in French and English. Model selection
-used 46 development questions. The frozen hybrid pipeline with BGE reranking
-was evaluated on 12 held-out answerable questions, with four additional
-no-answer cases. This small study leaves Arabic and scanned documents
-unvalidated. The demo runs without a reranker by default.
+- **Similar identifiers.** Dense search ranked CX-401 above CX-410. Hybrid
+  search put the requested CX-410 inspection record first.
+- **Cross-language questions.** Dense search found the correct source first
+  in 4 of 5 cases. Hybrid did so in 1 of 5 without a reranker.
+- **Missing information.** Dense and hybrid search returned passages for
+  all three unsupported questions. In the one sampled for generation, the
+  local model correctly declined to invent a replacement fee.
 
-[Compare retrieval experiments](docs/decisions/0003-retrieval-profiles.md) · [Inspect the held-out results](notebooks/research-v1.md#locked-test-validation) · [Read the limitations](notebooks/research-v1.md#appendix-c--methodological-cautions)
+Keyword search received full sentences, including question words and
+punctuation. Its zero hits here do not measure short code lookups. The small
+sample also leaves wide uncertainty around the ranking differences.
+
+[Read the error analysis](docs/evaluation.md) · [Reproduce the scores](evaluation/v2/README.md) · [Inspect the answers and sources](evaluation/v2/test-run.json)
+
+The separate [historical study](notebooks/research-v1.md) compared 21
+configurations on 46 development questions. The frozen, reranked pipeline
+retrieved all required evidence for 12 of 12 held-out answerable questions.
+Its automated citation support score was **0.7428**. Finding the right
+passage does not guarantee the final answer is supported.
 
 ## How it works
 

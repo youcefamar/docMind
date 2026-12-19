@@ -1,0 +1,265 @@
+{
+  "documents": {
+    "t01.txt": {
+      "language": "fr",
+      "text": "Atelier Ouest. Le contrôle du convoyeur CX-410 aura lieu le 14 avril 2027."
+    },
+    "t02.docx": {
+      "language": "fr",
+      "text": "Atelier Est. Le contrôle du convoyeur CX-401 est fixé au 17 mai 2027."
+    },
+    "t03.pptx": {
+      "language": "en",
+      "text": "File all purchase receipts for the Oran branch in the blue binder on shelf H6."
+    },
+    "t04.xlsx": {
+      "language": "en",
+      "text": "Algiers branch | Purchase receipts | Red binder | Shelf H9"
+    },
+    "t05.txt": {
+      "language": "ar",
+      "text": "يُغلق مستودع قسنطينة يوم الخميس عند الساعة الثالثة بعد الظهر."
+    },
+    "t06.docx": {
+      "language": "ar",
+      "text": "يغلق مستودع سطيف يوم الخميس عند الساعة الخامسة مساءً."
+    },
+    "t07.pptx": {
+      "language": "fr",
+      "text": "Les demandes de remplacement des clés du laboratoire sont adressées au service logistique."
+    },
+    "t08.xlsx": {
+      "language": "ar",
+      "text": "رمز الصنف | عدد الصناديق المتاحة في المخزن | ZX-913 | 28"
+    },
+    "t09.txt": {
+      "language": "en",
+      "text": "A visitor must return the temporary access card at the reception desk before leaving."
+    },
+    "t10.docx": {
+      "language": "en",
+      "text": "Uncollected parcels are returned to the sender after 12 calendar days."
+    },
+    "t11.pptx": {
+      "language": "ar",
+      "text": "تغادر حافلة الموظفين من البوابة الشمالية الساعة السابعة صباحًا."
+    },
+    "t12.xlsx": {
+      "language": "fr",
+      "text": "Pièce | Joint de pompe | Référence | JT-208 | Stock minimal | 36 unités"
+    },
+    "t13.txt": {
+      "language": "en",
+      "text": "Permanent staff access cards are issued by the security office on level two."
+    },
+    "t14.docx": {
+      "language": "ar",
+      "text": "تُحفظ مفاتيح المستودع في مكتب الحراسة."
+    },
+    "t15.pptx": {
+      "language": "fr",
+      "text": "Le départ des camions de livraison se fait par le portail sud à 06h30."
+    },
+    "t16.xlsx": {
+      "language": "en",
+      "text": "Pump assembly | JT-280 | Reorder threshold | 63 units"
+    }
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "language": "en",
+      "query": "When is the CX-410 conveyor inspection scheduled?",
+      "type": "answerable",
+      "expected": [
+        "t01.txt"
+      ],
+      "answer": "14 April 2027",
+      "review": true
+    },
+    {
+      "id": "T02",
+      "language": "fr",
+      "query": "Quelle est la date du prochain contrôle du convoyeur de l’atelier Est ?",
+      "type": "answerable",
+      "expected": [
+        "t02.docx"
+      ],
+      "answer": "17 mai 2027",
+      "review": false
+    },
+    {
+      "id": "T03",
+      "language": "ar",
+      "query": "أين تُحفظ إيصالات الشراء الخاصة بفرع وهران؟",
+      "type": "answerable",
+      "expected": [
+        "t03.pptx"
+      ],
+      "answer": "Blue binder on shelf H6",
+      "review": true
+    },
+    {
+      "id": "T04",
+      "language": "en",
+      "query": "Which shelf holds purchase receipts in Algiers?",
+      "type": "answerable",
+      "expected": [
+        "t04.xlsx"
+      ],
+      "answer": "H9",
+      "review": false
+    },
+    {
+      "id": "T05",
+      "language": "ar",
+      "query": "متى يغلق مستودع قسنطينة يوم الخميس؟",
+      "type": "answerable",
+      "expected": [
+        "t05.txt"
+      ],
+      "answer": "15:00",
+      "review": true
+    },
+    {
+      "id": "T06",
+      "language": "fr",
+      "query": "À quelle heure ferme l’entrepôt de Sétif le jeudi ?",
+      "type": "answerable",
+      "expected": [
+        "t06.docx"
+      ],
+      "answer": "17h00",
+      "review": false
+    },
+    {
+      "id": "T07",
+      "language": "en",
+      "query": "Who handles requests for replacement laboratory keys?",
+      "type": "answerable",
+      "expected": [
+        "t07.pptx"
+      ],
+      "answer": "Logistics department",
+      "review": false
+    },
+    {
+      "id": "T08",
+      "language": "ar",
+      "query": "كم صندوقًا متاحًا من الصنف ZX-913؟",
+      "type": "answerable",
+      "expected": [
+        "t08.xlsx"
+      ],
+      "answer": "28 boxes",
+      "review": false
+    },
+    {
+      "id": "T09",
+      "language": "fr",
+      "query": "Où un visiteur doit-il rendre son badge temporaire avant de partir ?",
+      "type": "answerable",
+      "expected": [
+        "t09.txt"
+      ],
+      "answer": "Reception desk",
+      "review": true
+    },
+    {
+      "id": "T10",
+      "language": "en",
+      "query": "How long are unclaimed packages held before being sent back?",
+      "type": "answerable",
+      "expected": [
+        "t10.docx"
+      ],
+      "answer": "12 calendar days",
+      "review": false
+    },
+    {
+      "id": "T11",
+      "language": "ar",
+      "query": "من أي بوابة تنطلق حافلة الموظفين؟",
+      "type": "answerable",
+      "expected": [
+        "t11.pptx"
+      ],
+      "answer": "North gate",
+      "review": false
+    },
+    {
+      "id": "T12",
+      "language": "fr",
+      "query": "Quel est le stock minimal de la pièce JT-208 ?",
+      "type": "answerable",
+      "expected": [
+        "t12.xlsx"
+      ],
+      "answer": "36 units minimum",
+      "review": false
+    },
+    {
+      "id": "T13",
+      "language": "fr",
+      "query": "Quand le convoyeur sera-t-il contrôlé ?",
+      "type": "ambiguous",
+      "expected": [
+        "t01.txt",
+        "t02.docx"
+      ],
+      "answer": "",
+      "review": true
+    },
+    {
+      "id": "T14",
+      "language": "en",
+      "query": "Which shelf holds the purchase receipts?",
+      "type": "ambiguous",
+      "expected": [
+        "t03.pptx",
+        "t04.xlsx"
+      ],
+      "answer": "",
+      "review": false
+    },
+    {
+      "id": "T15",
+      "language": "ar",
+      "query": "متى يغلق المستودع يوم الخميس؟",
+      "type": "ambiguous",
+      "expected": [
+        "t05.txt",
+        "t06.docx"
+      ],
+      "answer": "",
+      "review": false
+    },
+    {
+      "id": "T16",
+      "language": "en",
+      "query": "What is the replacement fee for a lost temporary access card?",
+      "type": "unsupported",
+      "expected": [],
+      "answer": "",
+      "review": true
+    },
+    {
+      "id": "T17",
+      "language": "fr",
+      "query": "Quel est le prix unitaire du joint JT-208 ?",
+      "type": "unsupported",
+      "expected": [],
+      "answer": "",
+      "review": false
+    },
+    {
+      "id": "T18",
+      "language": "ar",
+      "query": "من يقود حافلة الموظفين؟",
+      "type": "unsupported",
+      "expected": [],
+      "answer": "",
+      "review": false
+    }
+  ]
+}

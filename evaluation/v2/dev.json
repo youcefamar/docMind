@@ -1,0 +1,96 @@
+{
+  "documents": {
+    "cabin.txt": {
+      "language": "en",
+      "text": "Training room Maple seats 18 attendees."
+    },
+    "room.docx": {
+      "language": "fr",
+      "text": "La salle de formation Iris accueille 26 personnes."
+    },
+    "hall.pptx": {
+      "language": "ar",
+      "text": "تتسع قاعة التدريب ياسمين لأربعين شخصًا."
+    },
+    "poster.xlsx": {
+      "language": "en",
+      "text": "Print requests go to counter P7."
+    },
+    "badge.txt": {
+      "language": "fr",
+      "text": "Le bureau des badges ouvre à 08h30."
+    },
+    "enrol.docx": {
+      "language": "ar",
+      "text": "يبدأ التسجيل يوم الثلاثاء."
+    }
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "language": "en",
+      "query": "Maple",
+      "type": "answerable",
+      "expected": [
+        "cabin.txt"
+      ],
+      "answer": "18 attendees",
+      "review": false
+    },
+    {
+      "id": "D02",
+      "language": "fr",
+      "query": "Combien de personnes peut accueillir la salle Iris ?",
+      "type": "answerable",
+      "expected": [
+        "room.docx"
+      ],
+      "answer": "26 personnes",
+      "review": false
+    },
+    {
+      "id": "D03",
+      "language": "ar",
+      "query": "كم شخصًا تتسع له قاعة ياسمين؟",
+      "type": "answerable",
+      "expected": [
+        "hall.pptx"
+      ],
+      "answer": "40",
+      "review": false
+    },
+    {
+      "id": "D04",
+      "language": "ar",
+      "query": "أين أسلّم طلبات الطباعة؟",
+      "type": "answerable",
+      "expected": [
+        "poster.xlsx"
+      ],
+      "answer": "P7",
+      "review": false
+    },
+    {
+      "id": "D05",
+      "language": "en",
+      "query": "What is the capacity of the training room?",
+      "type": "ambiguous",
+      "expected": [
+        "cabin.txt",
+        "room.docx",
+        "hall.pptx"
+      ],
+      "answer": "",
+      "review": false
+    },
+    {
+      "id": "D06",
+      "language": "fr",
+      "query": "Quel est le tarif du déjeuner ?",
+      "type": "unsupported",
+      "expected": [],
+      "answer": "",
+      "review": false
+    }
+  ]
+}

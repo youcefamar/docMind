@@ -96,6 +96,12 @@ The local demo was tested on Windows with Python 3.11, Node.js 24, an Intel
 Core i7-1165G7 and about 20 GiB of RAM. The embedding and quantized generation
 weights together occupy about 3.5 GiB, before dependencies and indexes.
 
+In a [controlled CPU experiment](docs/cpu-updates.md), reusing unchanged
+embeddings cut median edit time from **6.61 s to 0.49 s** on a synthetic
+catalog with 17 passages at edit time. Appends were slightly slower.
+The candidate remains experimental. The report includes raw measurements,
+source checks, recovery tests and a model-free search probe at 10,000 passages.
+
 A [historical CPU profile](docs/cpu-profiling.md) on **19 chunks** recorded
 **282 ms** median warm Fast retrieval over three runs. A separate **135-token
 answer took 25.4 seconds** end to end. Generation dominated that sample.

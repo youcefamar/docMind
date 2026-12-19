@@ -94,11 +94,17 @@ class DenseIndexService:
 
     def rebuild(self, chunks: list[ChunkRecord]) -> int:
         """Atomically rebuild the index from the supplied metadata chunks."""
+        vectors = self._normalize(
+            self.embedder.generate_embeddings([chunk.text for chunk in chunks])
+        ) if chunks else np.empty((0, self.dimension), dtype=np.float32)
+        return self.publish_vectors(chunks, vectors)
+
+    def publish_vectors(self, chunks: list[ChunkRecord], vectors: np.ndarray) -> int:
+        """Write a normalized matrix in the exact order of its source records."""
         index = faiss.IndexFlatIP(self.dimension)
+        if len(vectors) != len(chunks):
+            raise DenseIndexError("Embedding count differs from chunk count")
         if chunks:
-            vectors = self._normalize(
-                self.embedder.generate_embeddings([chunk.text for chunk in chunks])
-            )
             if vectors.shape[1] != self.dimension:
                 raise DenseIndexError(
                     f"Embedding dimension {vectors.shape[1]} does not match index dimension {self.dimension}"

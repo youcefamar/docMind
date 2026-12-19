@@ -1,0 +1,580 @@
+{
+  "experiment": "updates-v1",
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "threads": 4,
+  "key": "3aab3b574747e96dad431941859dd3212f4f9ce91d83075af674098048768dd0",
+  "versions": {
+    "torch": "2.13.0",
+    "sentence-transformers": "5.6.1",
+    "transformers": "5.14.1",
+    "faiss-cpu": "1.14.3"
+  },
+  "hash_ms": 887.1441999799572,
+  "load_ms": 680.2526999963447,
+  "sizes": {
+    "4": {
+      "manifest": "bd18ee3a8d665260d027fd62ee6839bbecfddf5eea5569417a6ac9ebfa53a8c9",
+      "encoded": {
+        "worker": {
+          "initial": 4,
+          "add": 1,
+          "edit": 5,
+          "unchanged": 0,
+          "delete": 4,
+          "restart": 0
+        },
+        "reuse": {
+          "initial": 3,
+          "add": 1,
+          "edit": 1,
+          "unchanged": 0,
+          "delete": 0,
+          "restart": 0
+        }
+      },
+      "samples_ms": {
+        "worker": [
+          {
+            "initial": 1367.1747000189498,
+            "add": 481.46450001513585,
+            "edit": 1741.3473000051454,
+            "unchanged": 0.8046999573707581,
+            "delete": 1374.6035000076517,
+            "restart": 10.063400026410818,
+            "keyword": 0.7665000157430768
+          },
+          {
+            "initial": 1410.7712000259198,
+            "add": 481.31160001503304,
+            "edit": 1743.2824000134133,
+            "unchanged": 0.8441999671049416,
+            "delete": 1416.8418000335805,
+            "restart": 8.006000018212944,
+            "keyword": 0.8520000264979899
+          },
+          {
+            "initial": 1442.5996000063606,
+            "add": 492.16529994737357,
+            "edit": 1874.122500012163,
+            "unchanged": 0.9509000228717923,
+            "delete": 1565.5309000285342,
+            "restart": 10.030800011008978,
+            "keyword": 0.9640000062063336
+          }
+        ],
+        "reuse": [
+          {
+            "initial": 1112.7760999952443,
+            "add": 502.9520000098273,
+            "edit": 448.09199997689575,
+            "unchanged": 1.392900012433529,
+            "delete": 20.23120003286749,
+            "restart": 12.028700031805784,
+            "keyword": 1.2455999967642128
+          },
+          {
+            "initial": 1118.7755999853835,
+            "add": 493.9487000228837,
+            "edit": 420.6146000069566,
+            "unchanged": 0.9184000082314014,
+            "delete": 14.706199988722801,
+            "restart": 4.104299994651228,
+            "keyword": 0.8490000036545098
+          },
+          {
+            "initial": 1202.7099000406452,
+            "add": 552.7433999814093,
+            "edit": 487.8480000188574,
+            "unchanged": 0.9300000383518636,
+            "delete": 15.346199972555041,
+            "restart": 4.55750001128763,
+            "keyword": 1.0453000431880355
+          }
+        ]
+      },
+      "min_top5_overlap": 1.0,
+      "max_abs_delta": 0.0036630332469940186,
+      "summary": {
+        "worker": {
+          "initial": {
+            "count": 3,
+            "min_ms": 1367.175,
+            "median_ms": 1410.771,
+            "p95_ms": 1442.6,
+            "max_ms": 1442.6
+          },
+          "add": {
+            "count": 3,
+            "min_ms": 481.312,
+            "median_ms": 481.465,
+            "p95_ms": 492.165,
+            "max_ms": 492.165
+          },
+          "edit": {
+            "count": 3,
+            "min_ms": 1741.347,
+            "median_ms": 1743.282,
+            "p95_ms": 1874.123,
+            "max_ms": 1874.123
+          },
+          "unchanged": {
+            "count": 3,
+            "min_ms": 0.805,
+            "median_ms": 0.844,
+            "p95_ms": 0.951,
+            "max_ms": 0.951
+          },
+          "delete": {
+            "count": 3,
+            "min_ms": 1374.604,
+            "median_ms": 1416.842,
+            "p95_ms": 1565.531,
+            "max_ms": 1565.531
+          },
+          "restart": {
+            "count": 3,
+            "min_ms": 8.006,
+            "median_ms": 10.031,
+            "p95_ms": 10.063,
+            "max_ms": 10.063
+          },
+          "keyword": {
+            "count": 3,
+            "min_ms": 0.767,
+            "median_ms": 0.852,
+            "p95_ms": 0.964,
+            "max_ms": 0.964
+          }
+        },
+        "reuse": {
+          "initial": {
+            "count": 3,
+            "min_ms": 1112.776,
+            "median_ms": 1118.776,
+            "p95_ms": 1202.71,
+            "max_ms": 1202.71
+          },
+          "add": {
+            "count": 3,
+            "min_ms": 493.949,
+            "median_ms": 502.952,
+            "p95_ms": 552.743,
+            "max_ms": 552.743
+          },
+          "edit": {
+            "count": 3,
+            "min_ms": 420.615,
+            "median_ms": 448.092,
+            "p95_ms": 487.848,
+            "max_ms": 487.848
+          },
+          "unchanged": {
+            "count": 3,
+            "min_ms": 0.918,
+            "median_ms": 0.93,
+            "p95_ms": 1.393,
+            "max_ms": 1.393
+          },
+          "delete": {
+            "count": 3,
+            "min_ms": 14.706,
+            "median_ms": 15.346,
+            "p95_ms": 20.231,
+            "max_ms": 20.231
+          },
+          "restart": {
+            "count": 3,
+            "min_ms": 4.104,
+            "median_ms": 4.558,
+            "p95_ms": 12.029,
+            "max_ms": 12.029
+          },
+          "keyword": {
+            "count": 3,
+            "min_ms": 0.849,
+            "median_ms": 1.045,
+            "p95_ms": 1.246,
+            "max_ms": 1.246
+          }
+        }
+      }
+    },
+    "8": {
+      "manifest": "b5df2e37600f067ec746ae98b768e5061d038f37c840887835c489b5c82c8b4c",
+      "encoded": {
+        "worker": {
+          "initial": 8,
+          "add": 1,
+          "edit": 9,
+          "unchanged": 0,
+          "delete": 8,
+          "restart": 0
+        },
+        "reuse": {
+          "initial": 7,
+          "add": 1,
+          "edit": 1,
+          "unchanged": 0,
+          "delete": 0,
+          "restart": 0
+        }
+      },
+      "samples_ms": {
+        "worker": [
+          {
+            "initial": 2996.338900004048,
+            "add": 538.8075000373647,
+            "edit": 3352.218799991533,
+            "unchanged": 1.027100021019578,
+            "delete": 3091.8003999977373,
+            "restart": 20.851599983870983,
+            "keyword": 0.8919000392779708
+          },
+          {
+            "initial": 2977.5852999882773,
+            "add": 610.864800051786,
+            "edit": 3448.0420000036247,
+            "unchanged": 0.9750000317580998,
+            "delete": 2964.5603999961168,
+            "restart": 10.312500002328306,
+            "keyword": 0.8719000034034252
+          },
+          {
+            "initial": 2963.273300032597,
+            "add": 526.2862999807112,
+            "edit": 3302.4272000184283,
+            "unchanged": 1.001099997665733,
+            "delete": 2945.478199981153,
+            "restart": 10.348599986173213,
+            "keyword": 0.8261000039055943
+          }
+        ],
+        "reuse": [
+          {
+            "initial": 2735.0985999801196,
+            "add": 547.3269000067376,
+            "edit": 485.02469999948516,
+            "unchanged": 2.919000049587339,
+            "delete": 17.101700010243803,
+            "restart": 11.572399991564453,
+            "keyword": 1.0108999558724463
+          },
+          {
+            "initial": 2613.225399982184,
+            "add": 534.3849000055343,
+            "edit": 475.6698000128381,
+            "unchanged": 0.8591999649070203,
+            "delete": 18.023299984633923,
+            "restart": 5.072399973869324,
+            "keyword": 1.0251000057905912
+          },
+          {
+            "initial": 2663.8547999900766,
+            "add": 549.4285000022501,
+            "edit": 483.5614000330679,
+            "unchanged": 1.0128000285476446,
+            "delete": 17.50650000758469,
+            "restart": 4.671100003179163,
+            "keyword": 1.012599968817085
+          }
+        ]
+      },
+      "min_top5_overlap": 1.0,
+      "max_abs_delta": 0.0022411271929740906,
+      "summary": {
+        "worker": {
+          "initial": {
+            "count": 3,
+            "min_ms": 2963.273,
+            "median_ms": 2977.585,
+            "p95_ms": 2996.339,
+            "max_ms": 2996.339
+          },
+          "add": {
+            "count": 3,
+            "min_ms": 526.286,
+            "median_ms": 538.808,
+            "p95_ms": 610.865,
+            "max_ms": 610.865
+          },
+          "edit": {
+            "count": 3,
+            "min_ms": 3302.427,
+            "median_ms": 3352.219,
+            "p95_ms": 3448.042,
+            "max_ms": 3448.042
+          },
+          "unchanged": {
+            "count": 3,
+            "min_ms": 0.975,
+            "median_ms": 1.001,
+            "p95_ms": 1.027,
+            "max_ms": 1.027
+          },
+          "delete": {
+            "count": 3,
+            "min_ms": 2945.478,
+            "median_ms": 2964.56,
+            "p95_ms": 3091.8,
+            "max_ms": 3091.8
+          },
+          "restart": {
+            "count": 3,
+            "min_ms": 10.313,
+            "median_ms": 10.349,
+            "p95_ms": 20.852,
+            "max_ms": 20.852
+          },
+          "keyword": {
+            "count": 3,
+            "min_ms": 0.826,
+            "median_ms": 0.872,
+            "p95_ms": 0.892,
+            "max_ms": 0.892
+          }
+        },
+        "reuse": {
+          "initial": {
+            "count": 3,
+            "min_ms": 2613.225,
+            "median_ms": 2663.855,
+            "p95_ms": 2735.099,
+            "max_ms": 2735.099
+          },
+          "add": {
+            "count": 3,
+            "min_ms": 534.385,
+            "median_ms": 547.327,
+            "p95_ms": 549.429,
+            "max_ms": 549.429
+          },
+          "edit": {
+            "count": 3,
+            "min_ms": 475.67,
+            "median_ms": 483.561,
+            "p95_ms": 485.025,
+            "max_ms": 485.025
+          },
+          "unchanged": {
+            "count": 3,
+            "min_ms": 0.859,
+            "median_ms": 1.013,
+            "p95_ms": 2.919,
+            "max_ms": 2.919
+          },
+          "delete": {
+            "count": 3,
+            "min_ms": 17.102,
+            "median_ms": 17.507,
+            "p95_ms": 18.023,
+            "max_ms": 18.023
+          },
+          "restart": {
+            "count": 3,
+            "min_ms": 4.671,
+            "median_ms": 5.072,
+            "p95_ms": 11.572,
+            "max_ms": 11.572
+          },
+          "keyword": {
+            "count": 3,
+            "min_ms": 1.011,
+            "median_ms": 1.013,
+            "p95_ms": 1.025,
+            "max_ms": 1.025
+          }
+        }
+      }
+    },
+    "16": {
+      "manifest": "0bed53ec370b533ebad7422c19ca8aac4d0ef6ecaedcf761f5e5316e60514f0b",
+      "encoded": {
+        "worker": {
+          "initial": 16,
+          "add": 1,
+          "edit": 17,
+          "unchanged": 0,
+          "delete": 16,
+          "restart": 0
+        },
+        "reuse": {
+          "initial": 15,
+          "add": 1,
+          "edit": 1,
+          "unchanged": 0,
+          "delete": 0,
+          "restart": 0
+        }
+      },
+      "samples_ms": {
+        "worker": [
+          {
+            "initial": 6044.7779999813065,
+            "add": 624.782899976708,
+            "edit": 6607.095899991691,
+            "unchanged": 0.8976000244729221,
+            "delete": 6034.072400012519,
+            "restart": 23.923000029753894,
+            "keyword": 1.0378000442869961
+          },
+          {
+            "initial": 6094.332700013183,
+            "add": 552.0586000056937,
+            "edit": 6605.6310999556445,
+            "unchanged": 1.0659000254236162,
+            "delete": 6251.439399959054,
+            "restart": 17.695099988486618,
+            "keyword": 0.8726000087335706
+          },
+          {
+            "initial": 6303.359700017609,
+            "add": 551.7693000147119,
+            "edit": 6502.140600001439,
+            "unchanged": 1.1470000026747584,
+            "delete": 6209.022099967115,
+            "restart": 17.63539999956265,
+            "keyword": 1.0724000167101622
+          }
+        ],
+        "reuse": [
+          {
+            "initial": 5868.015600019135,
+            "add": 672.105899953749,
+            "edit": 540.6461000093259,
+            "unchanged": 1.1258000158704817,
+            "delete": 25.880299974232912,
+            "restart": 10.8468999969773,
+            "keyword": 1.0560000082477927
+          },
+          {
+            "initial": 5798.068999953102,
+            "add": 562.9276999970898,
+            "edit": 488.21250000037253,
+            "unchanged": 0.8187999483197927,
+            "delete": 21.377600030973554,
+            "restart": 4.643700027372688,
+            "keyword": 1.0580999660305679
+          },
+          {
+            "initial": 5717.048200021964,
+            "add": 576.4098999788985,
+            "edit": 487.2048000106588,
+            "unchanged": 0.875100027769804,
+            "delete": 26.816400000825524,
+            "restart": 5.594099988229573,
+            "keyword": 0.9143000352196395
+          }
+        ]
+      },
+      "min_top5_overlap": 1.0,
+      "max_abs_delta": 0.002252623438835144,
+      "summary": {
+        "worker": {
+          "initial": {
+            "count": 3,
+            "min_ms": 6044.778,
+            "median_ms": 6094.333,
+            "p95_ms": 6303.36,
+            "max_ms": 6303.36
+          },
+          "add": {
+            "count": 3,
+            "min_ms": 551.769,
+            "median_ms": 552.059,
+            "p95_ms": 624.783,
+            "max_ms": 624.783
+          },
+          "edit": {
+            "count": 3,
+            "min_ms": 6502.141,
+            "median_ms": 6605.631,
+            "p95_ms": 6607.096,
+            "max_ms": 6607.096
+          },
+          "unchanged": {
+            "count": 3,
+            "min_ms": 0.898,
+            "median_ms": 1.066,
+            "p95_ms": 1.147,
+            "max_ms": 1.147
+          },
+          "delete": {
+            "count": 3,
+            "min_ms": 6034.072,
+            "median_ms": 6209.022,
+            "p95_ms": 6251.439,
+            "max_ms": 6251.439
+          },
+          "restart": {
+            "count": 3,
+            "min_ms": 17.635,
+            "median_ms": 17.695,
+            "p95_ms": 23.923,
+            "max_ms": 23.923
+          },
+          "keyword": {
+            "count": 3,
+            "min_ms": 0.873,
+            "median_ms": 1.038,
+            "p95_ms": 1.072,
+            "max_ms": 1.072
+          }
+        },
+        "reuse": {
+          "initial": {
+            "count": 3,
+            "min_ms": 5717.048,
+            "median_ms": 5798.069,
+            "p95_ms": 5868.016,
+            "max_ms": 5868.016
+          },
+          "add": {
+            "count": 3,
+            "min_ms": 562.928,
+            "median_ms": 576.41,
+            "p95_ms": 672.106,
+            "max_ms": 672.106
+          },
+          "edit": {
+            "count": 3,
+            "min_ms": 487.205,
+            "median_ms": 488.213,
+            "p95_ms": 540.646,
+            "max_ms": 540.646
+          },
+          "unchanged": {
+            "count": 3,
+            "min_ms": 0.819,
+            "median_ms": 0.875,
+            "p95_ms": 1.126,
+            "max_ms": 1.126
+          },
+          "delete": {
+            "count": 3,
+            "min_ms": 21.378,
+            "median_ms": 25.88,
+            "p95_ms": 26.816,
+            "max_ms": 26.816
+          },
+          "restart": {
+            "count": 3,
+            "min_ms": 4.644,
+            "median_ms": 5.594,
+            "p95_ms": 10.847,
+            "max_ms": 10.847
+          },
+          "keyword": {
+            "count": 3,
+            "min_ms": 0.914,
+            "median_ms": 1.056,
+            "p95_ms": 1.058,
+            "max_ms": 1.058
+          }
+        }
+      }
+    }
+  },
+  "peak_process_mib": 1411.58
+}

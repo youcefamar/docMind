@@ -1,5 +1,8 @@
 # Local CPU performance
 
+See the [isolated update and decoding experiments](cpu-updates.md) for
+paired rebuild timings, keyword scaling and time to first token.
+
 The completed run used **19 chunks**. One 135-token answer took **25.4 seconds**
 end to end. The larger rebuild was interrupted, so the **2.1-hour** estimate
 is a projection. The [research benchmark](../notebooks/research-v1.md) used a

@@ -263,7 +263,7 @@ export default function ChatWindow() {
     } catch (error) {
       console.warn('Unable to clear the local DocMind chat session:', error);
     }
-    setMessages([createWelcomeMessage('Session cleared. Ask a new question to query the knowledge base!')]);
+    setMessages([createWelcomeMessage('Chat cleared. Ask a new question about your documents.')]);
   };
 
   return (
@@ -465,7 +465,7 @@ export default function ChatWindow() {
           </button>
         </form>
         <p className="mt-2 text-center text-[11px] text-slate-400">
-          DocMind grounds responses directly on indexed company PDFs with page citation verification.
+          Check claims against the source text. Shared words alone cannot verify an answer.
         </p>
       </div>
 

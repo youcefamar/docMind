@@ -53,7 +53,7 @@ export default function SourceCard({ sources, citations = [] }: SourceCardProps)
     <div className="mt-4 border-t border-[#eeeeeb] pt-3">
       <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
         <Sparkles className="h-3.5 w-3.5 text-slate-400" />
-        <span>Verified Sources ({sources.length})</span>
+        <span>Retrieved passages ({sources.length})</span>
       </div>
       {citations.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2 text-[10px]">
@@ -66,17 +66,16 @@ export default function SourceCard({ sources, citations = [] }: SourceCardProps)
                   : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
             >
-              {citation.source_id} · {citation.supported ? 'supported' : 'needs review'}
+              {citation.source_id} · {citation.supported ? 'shared words' : 'check wording'}
             </span>
           ))}
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {sources.map((src) => {
+        {sources.map((src, index) => {
           const itemKey = sourceKey(src);
           const isExpanded = expandedSourceKey === itemKey;
-          const matchPercent = Math.round((src.similarity || 0) * 100);
 
           return (
             <div
@@ -109,16 +108,8 @@ export default function SourceCard({ sources, citations = [] }: SourceCardProps)
                 </div>
 
                 <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                      matchPercent >= 75
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : matchPercent >= 50
-                        ? 'bg-amber-50 text-amber-700'
-                        : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {matchPercent}% Match
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                    [S{index + 1}]
                   </span>
                   {isExpanded ? (
                     <ChevronUp className="h-4 w-4 text-slate-400" />

@@ -8,7 +8,7 @@ setup, documents and queries stay on the machine. No cloud inference key is requ
 
 **Python · FastAPI · FAISS · BM25 · SQLite · Qwen3 · Next.js · TypeScript**
 
-[Try the demo](#try-the-demo) · [Evaluation](#what-the-evaluation-showed) · [Architecture](docs/architecture.md) · [Setup](docs/setup.md) · [API](docs/api.md)
+[Screenshot walkthrough](docs/demo.md) · [Try the demo](#try-the-demo) · [Evaluation](#what-the-evaluation-showed) · [Architecture](docs/architecture.md) · [Setup](docs/setup.md) · [API](docs/api.md)
 
 **Retrieval result.** On a [small multilingual test](docs/evaluation.md), dense
 search ranked the correct source first for 11 of 12 answerable questions.
@@ -17,6 +17,10 @@ Hybrid search fixed a product-code mix-up but missed a cross-language match.
 ![DocMind answering a leave question with the source passage from page 2 of the sample handbook](docs/assets/answer.png)
 
 ## Try the demo
+
+[Follow the screenshots](docs/demo.md) to see how DocMind handles a question
+the handbook answers and a second one it cannot answer. The walkthrough also
+includes a [Docker quick start](docs/demo.md#run-it-locally) for model-free search.
 
 ### Find a passage without a model
 
@@ -43,14 +47,14 @@ uses only the selected excerpt. See [search behavior and limits](docs/api.md#pas
 
 The [fictional staff handbook](demo/Staff-Handbook.pdf) is two pages long.
 Open page 2 to check the answer shown above. The [document library screenshot](docs/assets/library.png)
-shows the same PDF after indexing.
+shows the same PDF alongside the two maintenance logs.
 
 1. Follow the [local setup guide](docs/setup.md) to install the backend, download the two Qwen models and start the frontend.
 2. Open [Sources](http://localhost:3000/admin), select **HR**, upload `demo/Staff-Handbook.pdf` and wait for **indexed**.
-3. In [Chat](http://localhost:3000/chat), choose **Fast** and ask **How many days of annual leave do full-time employees receive?**
-4. Open the first source card. The answer should cite **24 days** on **page 2**. Switch to **Quality** to compare the ranking.
+3. In [Chat](http://localhost:3000/chat), select **HR** and **Fast**. Ask **How many days of annual leave do full-time employees receive?**
+4. Read the first source card. The answer should cite **24 days** on **page 2**. Switch to **Quality** to compare the ranking.
 
-For a second check, ask about the dental insurance reimbursement limit.
+For a second check, clear the chat, confirm the **HR** scope and ask about the dental insurance reimbursement limit.
 The sample contains no such policy. The expected response is
 “I don't know based on the provided documents.”
 
@@ -136,4 +140,4 @@ python -m pytest tests/ -q
 
 From `frontend/`, run `npm ci` and `npm run build` to verify the client.
 
-[Storage decision](docs/decisions/0001-vector-database-selection.md) · [Generation decision](docs/decisions/0002-local-generation.md) · [License](LICENSE)
+[Storage decision](docs/decisions/0001-vector-database-selection.md) · [Generation decision](docs/decisions/0002-local-generation.md) · [Release notes](CHANGELOG.md) · [License](LICENSE)

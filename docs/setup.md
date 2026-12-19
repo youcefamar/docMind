@@ -7,7 +7,7 @@ the files are local, the question-answering path runs offline.
 ## 1. Install the backend
 
 Clone the project and create a new environment from the repository root.
-These commands use PowerShell.
+These commands use PowerShell. If you extracted the source archive, open its top-level folder and start at `cd backend`.
 
 ```powershell
 git clone https://github.com/youcefamar/docMind.git
@@ -19,6 +19,10 @@ python -m pip install --only-binary=:all: --extra-index-url https://abetlen.gith
 python -m pip install ".[dev]"
 python -m pip check
 ```
+
+If the Windows launcher cannot find Python, use the full path to your
+Python 3.11 executable in place of `py -3.11`. If activation is disabled, use
+`.\.venv\Scripts\python.exe` in place of `python` for the backend commands.
 
 On Linux or macOS, create the environment with `python3.11 -m venv .venv`
 and activate it with `source .venv/bin/activate`. The CPU wheel command
@@ -106,4 +110,4 @@ verify a production build.
 
 ## Deployment
 
-See [local accounts and Docker](deployment.md).
+See [local accounts and Docker](deployment.md) and the [sample walkthrough](demo.md).

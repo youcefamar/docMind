@@ -165,11 +165,12 @@ export default function UploadPanel() {
       if (!res.ok) throw new Error(getApiErrorMessage(payload, `Upload failed (HTTP ${res.status})`));
       if (!Array.isArray(payload)) throw new Error('Upload returned an invalid response.');
       const result = payload as DocumentSummary[];
-      const indexedCount = result.filter((item: DocumentSummary) => item.status === 'indexed').length;
-      const pendingCount = result.length - indexedCount;
+      const keywordOnly = result.some(item => item.status === 'partially_indexed');
       setUploadMessage({
         type: 'success',
-        text: `Processed ${result.length} document(s): ${indexedCount} indexed${pendingCount ? `, ${pendingCount} awaiting indexing` : ''}.`,
+        text: keywordOnly
+          ? 'Text extracted. Use keyword search now. Retry indexing after loading the embedding model.'
+          : 'Upload processed. Check the document status below before using semantic search.',
       });
       setFiles(null);
       refreshDocumentsUntilSettled();
@@ -210,7 +211,7 @@ export default function UploadPanel() {
       if (!res.ok) {
         throw new Error(getApiErrorMessage(payload, `Re-index failed (HTTP ${res.status})`));
       }
-      setUploadMessage({ type: 'success', text: `Re-indexed '${filename}'.` });
+      setUploadMessage({ type: 'success', text: `Retry requested for '${filename}'. Check its status below.` });
       refreshDocumentsUntilSettled();
     } catch (err: any) {
       setUploadMessage({ type: 'error', text: err.message || `Could not re-index '${filename}'.` });
@@ -252,7 +253,7 @@ export default function UploadPanel() {
             <Layers className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500">Indexed chunks</p>
+            <p className="text-xs font-medium text-slate-500">Extracted passages</p>
             <h3 className="text-2xl font-semibold tracking-tight text-slate-900">{totalChunksSum}</h3>
           </div>
         </div>
@@ -272,10 +273,10 @@ export default function UploadPanel() {
       <div className="rounded-2xl border border-[#e8e8e5] bg-white p-5 shadow-[0_10px_30px_rgba(32,33,36,0.035)] sm:p-6">
         <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900">
           <FolderPlus className="h-5 w-5 text-slate-500" />
-          <span>Upload & Index Documents</span>
+          <span>Add documents</span>
         </h2>
         <p className="mb-6 text-xs text-slate-500">
-          Documents are extracted, chunked, embedded locally, and saved into the configured knowledge store.
+          Keyword search works after text extraction. Semantic and hybrid search require local embeddings.
         </p>
 
         <form onSubmit={handleUpload} className="space-y-5">
@@ -320,10 +321,10 @@ export default function UploadPanel() {
                 <p className="text-sm font-semibold text-slate-700">
                   {files && files.length > 0
                     ? `${files.length} file(s) selected`
-                    : `Click or drag supported files here to upload`}
+                    : `Choose files to upload`}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
-                  Supports {supportedExtensions.join(', ') || 'configured file types'} up to {maxFileSizeMb}MB each
+                  Supports {supportedExtensions.join(', ') || 'configured file types'} · Up to 16 files, {maxFileSizeMb} MiB total
                 </p>
               </div>
             </label>
@@ -359,7 +360,7 @@ export default function UploadPanel() {
               ) : (
                 <>
                   <Upload className="w-4 h-4" />
-                  <span>Upload to Vector Database</span>
+                  <span>Upload documents</span>
                 </>
               )}
             </button>
@@ -389,7 +390,7 @@ export default function UploadPanel() {
       <div className="rounded-2xl border border-[#e8e8e5] bg-white p-5 shadow-[0_10px_30px_rgba(32,33,36,0.035)] sm:p-6">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-lg font-semibold tracking-tight text-slate-900">Indexed knowledge base</h3>
+            <h3 className="text-lg font-semibold tracking-tight text-slate-900">Document library</h3>
             <p className="text-xs text-slate-500">Manage uploads or synchronize the configured knowledge folder</p>
             {syncStatus && (
               <p className="mt-1 text-[10px] text-slate-400" title={syncStatus.source_dir}>
@@ -451,7 +452,7 @@ export default function UploadPanel() {
                 <th className="p-3">Document Name</th>
                 <th className="p-3">Category</th>
                 <th className="p-3">Total Pages</th>
-                <th className="p-3">Chunks</th>
+                <th className="p-3">Passages</th>
                 <th className="p-3">Status</th>
                 <th className="p-3">Date Added</th>
                 <th className="p-3 text-right">Action</th>
@@ -470,8 +471,8 @@ export default function UploadPanel() {
                         {doc.category}
                       </span>
                     </td>
-                    <td className="p-3">{doc.total_pages} pages</td>
-                    <td className="p-3">{doc.chunk_count} chunks</td>
+                    <td className="p-3">{doc.total_pages}</td>
+                    <td className="p-3">{doc.chunk_count}</td>
                     <td className="p-3">
                       <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusClass(doc.status)}`}>
                         {doc.status.replaceAll('_', ' ')}

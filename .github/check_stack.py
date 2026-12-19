@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 import subprocess
+from pathlib import Path
 import urllib.error
 import urllib.request
 
@@ -39,18 +40,30 @@ with client.open(origin + "/admin", timeout=30) as page:
     assert page.url == origin + "/login"
 request("docs", expected=401)
 login("owner", "--admin")
-payload = (b'--sample\r\nContent-Disposition: form-data; name="files"; filename="demo.txt"\r\n'
-           b'Content-Type: text/plain\r\n\r\nSample handbook\r\n--sample--\r\n')
-row = request("upload", "POST", payload, content_type="multipart/form-data; boundary=sample")[0]
-assert row["status"] == "partially_indexed"
-search_body = json.dumps({"query": "handbook"}).encode()
-hit, = request("search", "POST", search_body)["results"]
-assert hit["document_id"] == row["doc_id"]
-preview_path = "doc/" + row["doc_id"] + "/preview"
-assert request(preview_path)["excerpt"] == "Sample handbook"
+demo = Path(__file__).resolve().parents[1] / "demo"
+cases = [
+    (demo / "Staff-Handbook.pdf", "annual leave", "24 days", "2"),
+    (demo / "search/Atelier-Nord.txt", "MN-047", "12 juin 2026", "1"),
+    (demo / "search/Workshop-East.txt", "MN-074", "18 June 2026", "1"),
+]
+uploaded = set()
+for file, query, evidence, page_number in cases:
+    payload = (
+        f'--sample\r\nContent-Disposition: form-data; name="files"; filename="{file.name}"\r\n'
+        'Content-Type: application/octet-stream\r\n\r\n'
+    ).encode() + file.read_bytes() + b"\r\n--sample--\r\n"
+    row, = request("upload", "POST", payload, content_type="multipart/form-data; boundary=sample")
+    assert row["status"] == "partially_indexed"
+    uploaded.add(row["doc_id"])
+    search_body = json.dumps({"query": query}).encode()
+    hit, = request("search", "POST", search_body)["results"]
+    assert hit["document_id"] == row["doc_id"] and hit["location_value"] == page_number
+    preview_path = "doc/" + row["doc_id"] + "/preview?page=" + page_number
+    assert evidence in request(preview_path)["excerpt"]
+assert not request("search", "POST", b'{"query":"MN-099"}')["results"]
 subprocess.run(["docker", "compose", "up", "--force-recreate", "--wait",
                 "--wait-timeout", "240"], check=True)
-assert request("docs")[0]["id"] == row["doc_id"]
+assert {doc["id"] for doc in request("docs")} == uploaded
 request("session", "DELETE", expected=204)
 request("docs", expected=401)
 login("reader", "--categories", "HR")
